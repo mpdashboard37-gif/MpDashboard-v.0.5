@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Department Performance | MP Dashboard CRM</title>
+    <script src="crm-api.js"></script>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172033;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --surface: #ffffff;
+            --canvas: #f4f7fb;
+            --blue: #2563eb;
+            --blue-soft: #eff6ff;
+            --green: #047857;
+            --green-soft: #ecfdf5;
+            --amber: #a16207;
+            --amber-soft: #fffbeb;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--canvas); }
+        select { font: inherit; }
+        .layout { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+        .sidebar {
+            position: sticky; top: 0; height: 100vh; padding: 20px 14px;
+            display: flex; flex-direction: column; gap: 22px; overflow-y: auto;
+            background: var(--surface); border-right: 1px solid var(--line);
+        }
+        .brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; }
+        .brand-mark {
+            width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px;
+            color: #fff; background: var(--blue); font-size: 15px; font-weight: 800;
+        }
+        .brand-name { font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+        .brand-version { margin-top: 3px; color: var(--muted); font-size: 11px; }
+        .nav-label { margin: 0 10px 7px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+        .nav { display: grid; gap: 4px; }
+        .nav a {
+            display: flex; align-items: center; gap: 10px; min-height: 39px; padding: 9px 11px;
+            border-radius: 9px; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none;
+        }
+        .nav a:hover { background: #f1f5f9; color: var(--ink); }
+        .nav a[aria-current="page"] { color: #1d4ed8; background: var(--blue-soft); }
+        .nav a[hidden] { display: none; }
+        .nav-icon { width: 19px; text-align: center; font-size: 14px; }
+        .sidebar-note { margin-top: auto; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+        .main { min-width: 0; }
+        .topbar {
+            min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 13px 28px; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line);
+        }
+        .topbar a { color: var(--blue); font-size: 12px; font-weight: 650; text-decoration: none; }
+        .topbar a:hover { text-decoration: underline; }
+        .content {
+            width: min(1480px, 100%); margin: 0 auto; padding: 24px 28px 32px;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-content: start;
+        }
+        .page-heading, .error-banner, .filters, .section-wide { grid-column: 1 / -1; }
+        .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 18px; }
+        .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 10px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(24px, 2.8vw, 32px); line-height: 1.2; letter-spacing: -.035em; }
+        .intro { max-width: 720px; margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+        .hero-meta { margin-top: 12px; color: var(--muted); font-size: 10px; }
+        .digest-note { flex: 0 0 auto; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: #fff; font-size: 10px; }
+        .filters {
+            display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 18px;
+            padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+        }
+        .filter { display: grid; gap: 5px; min-width: 180px; }
+        .filter label { color: var(--muted); font-size: 10px; font-weight: 700; }
+        select { height: 38px; padding: 0 34px 0 12px; border: 1px solid #cbd5e1; border-radius: 999px; color: var(--ink); background: #fff; }
+        select:focus-visible, a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+        .period-caption { margin: 0 0 10px auto; color: var(--muted); font-size: 10px; }
+        .error-banner { display: none; margin-bottom: 16px; padding: 12px 14px; border: 1px solid #fecaca; border-radius: 10px; color: #991b1b; background: #fef2f2; font-size: 12px; }
+        .error-banner[data-visible="true"] { display: block; }
+        .section { min-width: 0; margin-top: 18px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+        h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+        .section-description { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+        .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .card, .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 2px 8px rgba(15, 23, 42, .035); }
+        .card { position: relative; min-height: 116px; padding: 15px; overflow: hidden; }
+        .card::after { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--blue); content: ""; }
+        .card:nth-child(2)::after { background: #059669; }
+        .card:nth-child(3)::after { background: #d97706; }
+        .card:nth-child(4)::after { background: #4f46e5; }
+        .card-label { color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.45; }
+        .card-value { margin-top: 11px; font-size: clamp(21px, 2.2vw, 26px); font-weight: 750; letter-spacing: -.03em; overflow-wrap: anywhere; }
+        .card-note { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+        .panel { min-height: 100%; padding: 14px; }
+        .metric-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .metric-row { min-height: 62px; padding: 10px; border: 1px solid #edf1f6; border-radius: 10px; background: #fbfcfe; }
+        .metric-row-label { color: var(--muted); font-size: 10px; line-height: 1.4; }
+        .metric-row-value { margin-top: 6px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+        .support-status { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px; color: var(--amber); background: var(--amber-soft); font-size: 9px; font-weight: 750; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 10px 11px; border-bottom: 1px solid #edf1f6; font-size: 10px; white-space: nowrap; }
+        th { color: var(--muted); font-weight: 700; background: #f8fafc; }
+        td { color: #334155; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .unsupported-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+        .unsupported-item { padding: 12px; border: 1px solid #f1e4c6; border-radius: 11px; background: #fffcf4; }
+        .unsupported-label { font-size: 11px; font-weight: 700; }
+        .unsupported-value { margin-top: 6px; color: var(--amber); font-size: 10px; font-weight: 750; }
+        .unsupported-reason { margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.45; }
+        .loading { color: var(--muted); font-size: 11px; }
+        .footer-note { grid-column: 1 / -1; margin: 18px 2px 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+        @media (max-width: 1150px) {
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .unsupported-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 210px minmax(0, 1fr); }
+            .sidebar { padding-right: 10px; padding-left: 10px; }
+            .content { padding-right: 18px; padding-left: 18px; }
+        }
+        @media (max-width: 760px) {
+            .layout { display: block; }
+            .sidebar { position: static; height: auto; padding: 12px 14px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+            .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .nav-label { margin-bottom: 2px; }
+            .sidebar-note { display: none; }
+            .topbar { min-height: 52px; padding: 10px 16px; }
+            .content { display: grid; grid-template-columns: 1fr; padding: 18px 14px 24px; }
+            .page-heading { display: block; }
+            .digest-note { display: inline-flex; margin-top: 12px; }
+            .period-caption { width: 100%; margin: 0; }
+            .section, .section-wide, .page-heading, .error-banner, .filters, .footer-note { grid-column: 1; }
+            .metric-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) {
+            .grid, .unsupported-grid, .metric-list { grid-template-columns: 1fr; }
+            .filter { min-width: 100%; }
+            .card { min-height: 102px; }
+            .page-heading { margin-bottom: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar" aria-label="MP Dashboard navigation">
+            <a class="brand" href="index.html">
+                <span class="brand-mark" aria-hidden="true">MP</span>
+                <span>
+                    <span class="brand-name">MP Dashboard CRM</span>
+                    <span class="brand-version" style="display:block">Department reporting</span>
+                </span>
+            </a>
+            <nav aria-label="Main menu">
+                <p class="nav-label">Main Menu</p>
+                <div class="nav">
+                    <a href="index.html"><span class="nav-icon" aria-hidden="true">DB</span>Overview</a>
+                    <a href="department-performance.html" aria-current="page"><span class="nav-icon" aria-hidden="true">DP</span>Department Performance</a>
+                    <a href="lead-management.html"><span class="nav-icon" aria-hidden="true">LD</span>Leads</a>
+                    <a href="lead-management.html?module=completed"><span class="nav-icon" aria-hidden="true">CL</span>Complete Leads</a>
+                    <a href="lead-management.html?module=telecalling"><span class="nav-icon" aria-hidden="true">TC</span>Telecalling</a>
+                    <a href="site-survey.html"><span class="nav-icon" aria-hidden="true">SS</span>Site Survey</a>
+                    <a href="lead-management.html?module=opportunities"><span class="nav-icon" aria-hidden="true">OP</span>Opportunities</a>
+                    <a href="pipeline.html"><span class="nav-icon" aria-hidden="true">PL</span>Pipeline Board</a>
+                    <a href="proposal.html"><span class="nav-icon" aria-hidden="true">PR</span>Proposals</a>
+                    <a href="lead-management.html?module=booking"><span class="nav-icon" aria-hidden="true">BK</span>Bookings</a>
+                </div>
+                <p class="nav-label">Operations</p>
+                <div class="nav">
+                    <a href="lead-management.html?module=installation"><span class="nav-icon" aria-hidden="true">IN</span>Installation</a>
+                    <a href="inventory.html"><span class="nav-icon" aria-hidden="true">IV</span>Inventory</a>
+                    <a href="lead-management.html?module=commissioning"><span class="nav-icon" aria-hidden="true">CM</span>Commissioning</a>
+                    <a id="financeNavLink" href="proposal.html?module=finance" hidden><span class="nav-icon" aria-hidden="true">FN</span>Finance</a>
+                </div>
+                <p class="nav-label">Management</p>
+                <div class="nav">
+                    <a id="staffNavLink" href="staff.html" hidden><span class="nav-icon" aria-hidden="true">ST</span>Staff</a>
+                    <a id="settingsNavLink" href="staff.html?module=settings" hidden><span class="nav-icon" aria-hidden="true">SE</span>Settings</a>
+                </div>
+            </nav>
+            <div class="sidebar-note">Department totals follow the CRM's existing lead-access rules. Delivery sections show workflow status, not staff departments.</div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <span class="brand-name">MP Dashboard CRM</span>
+                <a href="index.html">Back to Overview</a>
+            </header>
+            <main class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Operations &amp; reporting</p>
+                        <h1>Department Performance</h1>
+                        <p class="intro">A consolidated view of CRM-recorded sales activity and delivery workflows. Values come from authorized CRM records; no sample or fabricated performance figures are shown.</p>
+                        <div id="generatedAt" class="hero-meta">Loading report timestamp...</div>
+                    </div>
+                    <div class="digest-note">Schedule Digest is unavailable until scheduled reporting is supported.</div>
+                </div>
+
+                <div id="errorBanner" class="error-banner" role="alert" data-visible="false"></div>
+                <section class="filters" aria-label="Report filters">
+                    <div class="filter">
+                        <label for="periodFilter">Reporting period</label>
+                        <select id="periodFilter">
+                            <option value="all">All</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                    <div class="filter">
+                        <label for="departmentFilter">Recorded department</label>
+                        <select id="departmentFilter">
+                            <option value="">All authorized departments</option>
+                        </select>
+                    </div>
+                    <div id="periodCaption" class="period-caption">Loading report period...</div>
+                </section>
+
+                <section class="section section-wide" aria-labelledby="overviewHeading">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="overviewHeading">Executive overview</h2>
+                            <p class="section-description">Selected-period sales measures and current finance snapshots.</p>
+                        </div>
+                    </div>
+                    <div class="grid">
+                        <article class="card"><div class="card-label">Leads created</div><div class="card-value" id="overviewLeads">-</div><div class="card-note">Selected period</div></article>
+                        <article class="card"><div class="card-label">Lead conversion rate</div><div class="card-value" id="overviewConversion">-</div><div class="card-note">Converted leads from the selected-period lead cohort</div></article>
+                        <article class="card"><div class="card-label">Open pipeline value</div><div class="card-value" id="overviewPipeline">-</div><div class="card-note">Open opportunities created in the selected period</div></article>
+                        <article class="card"><div class="card-label">Recorded paid amount</div><div class="card-value" id="overviewPaid">-</div><div class="card-note">Current linked-project snapshot; not period cash flow</div></article>
+                    </div>
+                </section>
+
+                <section class="section report-panel" aria-labelledby="supportHeading">
+                    <div class="section-heading"><div><h2 id="supportHeading">Customer Support</h2><p class="section-description">Support service metrics are not captured in the current CRM.</p></div><span class="support-status">Not tracked</span></div>
+                    <div class="panel"><div class="metric-list">
+                        <div class="metric-row"><div class="metric-row-label">Support SLA</div><div class="unsupported-value">Not tracked in CRM</div></div>
+                        <div class="metric-row"><div class="metric-row-label">Customer satisfaction</div><div class="unsupported-value">Not tracked in CRM</div></div>
+                        <div class="metric-row"><div class="metric-row-label">First response time</div><div class="unsupported-value">Not tracked in CRM</div></div>
+                    </div></div>
+                </section>
+
+                <section class="section report-panel" aria-labelledby="salesHeading">
+                    <div class="section-heading"><div><h2 id="salesHeading">Sales</h2><p class="section-description">Lead and opportunity measures use the selected period; proposals and bookings follow the existing dashboard's all-time counts.</p></div></div>
+                    <div class="panel"><div class="metric-list" id="salesMetrics"></div></div>
+                </section>
+
+                <section class="section report-panel" aria-labelledby="followUpsHeading">
+                    <div class="section-heading"><div><h2 id="followUpsHeading">Follow-ups</h2><p class="section-description">Due and completed activity for the selected period; overdue is a current snapshot.</p></div></div>
+                    <div class="panel"><div class="metric-list" id="followUpMetrics"></div></div>
+                </section>
+
+                <section class="section report-panel" aria-labelledby="surveysHeading">
+                    <div class="section-heading"><div><h2 id="surveysHeading">Surveys</h2><p class="section-description">Uses the CRM's survey-date cohort and current survey status.</p></div></div>
+                    <div class="panel"><div class="metric-list" id="surveyMetrics"></div></div>
+                </section>
+
+                <section class="section report-panel" aria-labelledby="installationHeading">
+                    <div class="section-heading"><div><h2 id="installationHeading">Installation workflow</h2><p class="section-description">Pending and in-progress are current snapshots; completions use the recorded completion date.</p></div></div>
+                    <div class="panel"><div class="metric-list" id="installationMetrics"></div></div>
+                </section>
+
+                <section class="section report-panel" aria-labelledby="commissioningHeading">
+                    <div class="section-heading"><div><h2 id="commissioningHeading">Commissioning workflow</h2><p class="section-description">Workflow status and completion totals; this is not a staff department or QA score.</p></div></div>
+                    <div class="panel"><div class="metric-list" id="commissioningMetrics"></div></div>
+                </section>
+
+                <section class="section report-panel" aria-labelledby="financeHeading">
+                    <div class="section-heading"><div><h2 id="financeHeading">Finance</h2><p class="section-description">Current linked-project payment totals, using the existing CRM dashboard definition.</p></div></div>
+                    <div class="panel"><div class="metric-list" id="financeMetrics"></div></div>
+                </section>
+
+                <section class="section section-wide" aria-labelledby="departmentTableHeading">
+                    <div class="section-heading"><div><h2 id="departmentTableHeading">Recorded department comparison</h2><p class="section-description">Department attribution follows each lead's assigned staff record. Delivery columns remain workflow indicators.</p></div></div>
+                    <div class="panel table-wrap">
+                        <table>
+                            <thead><tr><th scope="col">Recorded department</th><th scope="col">Leads created</th><th scope="col">Open pipeline</th><th scope="col">Installation pending</th><th scope="col">Commissioning pending</th><th scope="col">Paid amount snapshot</th></tr></thead>
+                            <tbody id="departmentRows"><tr><td class="loading" colspan="6">Loading authorized aggregates...</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="section section-wide" aria-labelledby="unsupportedHeading">
+                    <div class="section-heading"><div><h2 id="unsupportedHeading">Unsupported metrics</h2><p class="section-description">These measures are not recorded by the current CRM and are not estimated.</p></div></div>
+                    <div id="unsupportedMetrics" class="unsupported-grid"></div>
+                </section>
+
+                <p class="footer-note">Department filters are restricted to actual stored labels in your authorized lead scope. No customer-level records or employee rankings are included.</p>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+            const currencyFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+            const unsupportedLabels = {
+                customerSupportSla: 'Customer support SLA',
+                customerSatisfaction: 'Customer satisfaction (CSAT)',
+                firstResponseTime: 'Support first-response time',
+                salesQuotaAttainment: 'Sales quota attainment',
+                installationOnTimeRate: 'Installation on-time rate',
+                commissioningQualityScore: 'Commissioning QA score'
+            };
+            const periodFilter = document.getElementById('periodFilter');
+            const departmentFilter = document.getElementById('departmentFilter');
+            const errorBanner = document.getElementById('errorBanner');
+            const currentUser = JSON.parse(
+                localStorage.getItem('solarflow_crm_current_user')
+                || sessionStorage.getItem('solarflow_crm_current_user')
+                || 'null'
+            );
+            let selectedDepartment = '';
+
+            if (currentUser?.role === 'Admin/Owner') {
+                document.getElementById('staffNavLink').hidden = false;
+            }
+            if (!['Sales Executive', 'Telecaller'].includes(currentUser?.role)) {
+                document.getElementById('financeNavLink').hidden = false;
+                document.getElementById('settingsNavLink').hidden = false;
+            }
+
+            function formatNumber(value) {
+                return numberFormat.format(Number(value || 0));
+            }
+
+            function formatCurrency(value) {
+                return currencyFormat.format(Number(value || 0));
+            }
+
+            function setText(id, value) {
+                document.getElementById(id).textContent = value;
+            }
+
+            function metricRow(label, value, note = '') {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'metric-row';
+                const title = document.createElement('div');
+                title.className = 'metric-row-label';
+                title.textContent = label;
+                const amount = document.createElement('div');
+                amount.className = 'metric-row-value';
+                amount.textContent = value;
+                wrapper.append(title, amount);
+                if (note) {
+                    const detail = document.createElement('div');
+                    detail.className = 'card-note';
+                    detail.textContent = note;
+                    wrapper.append(detail);
+                }
+                return wrapper;
+            }
+
+            function renderMetricList(id, entries) {
+                const container = document.getElementById(id);
+                container.replaceChildren(...entries.map(([label, value, note]) => metricRow(label, value, note)));
+            }
+
+            function renderDepartments(names) {
+                const previous = selectedDepartment;
+                departmentFilter.replaceChildren(new Option('All authorized departments', ''));
+                for (const name of names) departmentFilter.add(new Option(name, name));
+                if (previous && names.includes(previous)) departmentFilter.value = previous;
+                else {
+                    departmentFilter.value = '';
+                    selectedDepartment = '';
+                }
+            }
+
+            function clearReport() {
+                for (const id of ['overviewLeads', 'overviewConversion', 'overviewPipeline', 'overviewPaid']) setText(id, '-');
+                for (const id of ['salesMetrics', 'followUpMetrics', 'surveyMetrics', 'installationMetrics', 'commissioningMetrics', 'financeMetrics', 'unsupportedMetrics']) {
+                    document.getElementById(id).replaceChildren();
+                }
+                const body = document.getElementById('departmentRows');
+                body.replaceChildren();
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 6;
+                cell.className = 'loading';
+                cell.textContent = 'Loading authorized aggregates...';
+                row.append(cell);
+                body.append(row);
+                setText('periodCaption', 'Loading report period...');
+            }
+
+            function renderUnsupported(metrics) {
+                const container = document.getElementById('unsupportedMetrics');
+                container.replaceChildren();
+                for (const metric of metrics) {
+                    const card = document.createElement('article');
+                    card.className = 'unsupported-item';
+                    const label = document.createElement('div');
+                    label.className = 'unsupported-label';
+                    label.textContent = unsupportedLabels[metric.key] || 'Unsupported metric';
+                    const value = document.createElement('div');
+                    value.className = 'unsupported-value';
+                    value.textContent = 'Not tracked in CRM';
+                    const reason = document.createElement('div');
+                    reason.className = 'unsupported-reason';
+                    reason.textContent = metric.reason;
+                    card.append(label, value, reason);
+                    container.append(card);
+                }
+            }
+
+            function renderDepartmentRows(rows) {
+                const body = document.getElementById('departmentRows');
+                body.replaceChildren();
+                if (!rows.length) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 6;
+                    cell.className = 'loading';
+                    cell.textContent = 'No department aggregates are available in this authorized scope.';
+                    row.append(cell);
+                    body.append(row);
+                    return;
+                }
+                for (const entry of rows) {
+                    const row = document.createElement('tr');
+                    const values = [
+                        entry.department === null ? 'No department recorded' : entry.department,
+                        formatNumber(entry.metrics.sales.leadsCreatedInPeriod),
+                        formatCurrency(entry.metrics.sales.openPipelineValue),
+                        formatNumber(entry.metrics.installation.pendingAsOfNow),
+                        formatNumber(entry.metrics.commissioning.pendingAsOfNow),
+                        formatCurrency(entry.metrics.finance.paidAmountRecordedAsOfNow)
+                    ];
+                    for (const value of values) {
+                        const cell = document.createElement('td');
+                        cell.textContent = value;
+                        row.append(cell);
+                    }
+                    body.append(row);
+                }
+            }
+
+            function renderReport(report) {
+                const metrics = report.overall;
+                const periodLabels = {
+                    all: 'All recorded data',
+                    today: 'Today',
+                    week: 'This Week',
+                    month: 'This Month'
+                };
+                const periodLabel = periodLabels[report.period.key] || 'Selected period';
+                setText('periodCaption', report.period.key === 'all'
+                    ? periodLabel
+                    : `${periodLabel}: ${report.period.startDate} through ${report.period.endDate}`);
+                setText('generatedAt', `Report generated ${new Intl.DateTimeFormat(undefined, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short'
+                }).format(new Date(report.generatedAt))}`);
+                setText('overviewLeads', formatNumber(metrics.sales.leadsCreatedInPeriod));
+                setText('overviewConversion', `${Number(metrics.sales.leadConversionRatePct || 0).toFixed(1)}%`);
+                setText('overviewPipeline', formatCurrency(metrics.sales.openPipelineValue));
+                setText('overviewPaid', formatCurrency(metrics.finance.paidAmountRecordedAsOfNow));
+
+                renderMetricList('salesMetrics', [
+                    ['Leads created in period', formatNumber(metrics.sales.leadsCreatedInPeriod)],
+                    ['New leads in period', formatNumber(metrics.sales.newLeadsInPeriod)],
+                    ['Converted leads in period cohort', formatNumber(metrics.sales.convertedLeadsFromPeriodCohort)],
+                    ['Lead conversion rate', `${Number(metrics.sales.leadConversionRatePct || 0).toFixed(1)}%`],
+                    ['Open opportunities created in period', formatNumber(metrics.sales.openOpportunitiesCreatedInPeriod)],
+                    ['Open pipeline value', formatCurrency(metrics.sales.openPipelineValue)],
+                    ['Proposals not rejected or expired', formatNumber(metrics.sales.proposalsAsOfNow), 'Current all-time snapshot'],
+                    ['Bookings', formatNumber(metrics.sales.bookingsAsOfNow), 'Current all-time snapshot; all statuses, matching the existing dashboard'],
+                    ['Booked contract value', formatCurrency(metrics.sales.bookedContractValueAsOfNow), 'Current all-time snapshot'],
+                    ['Booking amount', formatCurrency(metrics.sales.bookingAmountAsOfNow), 'Current all-time snapshot']
+                ]);
+                renderMetricList('followUpMetrics', [
+                    ['Due in period', formatNumber(metrics.followUps.dueInPeriod)],
+                    ['Completed in period', formatNumber(metrics.followUps.completedInPeriod)],
+                    ['Overdue', formatNumber(metrics.followUps.overdueAsOfNow), 'Current snapshot']
+                ]);
+                renderMetricList('surveyMetrics', [
+                    ['Active for survey dates in period', formatNumber(metrics.surveys.activeForSurveyDatesInPeriod)],
+                    ['Currently completed for survey dates in period', formatNumber(metrics.surveys.completedForSurveyDatesInPeriod), 'Uses current status, matching the existing dashboard']
+                ]);
+                renderMetricList('installationMetrics', [
+                    ['Pending', formatNumber(metrics.installation.pendingAsOfNow), 'Current workflow snapshot'],
+                    ['In progress', formatNumber(metrics.installation.inProgressAsOfNow), 'Current workflow snapshot'],
+                    ['Completed in period', formatNumber(metrics.installation.completedInPeriod), 'Based on recorded completion date']
+                ]);
+                renderMetricList('commissioningMetrics', [
+                    ['Not completed', formatNumber(metrics.commissioning.pendingAsOfNow), 'Current workflow snapshot'],
+                    ['Completed in period', formatNumber(metrics.commissioning.completedInPeriod), 'Based on recorded completion date']
+                ]);
+                renderMetricList('financeMetrics', [
+                    ['Recorded paid amount', formatCurrency(metrics.finance.paidAmountRecordedAsOfNow), 'Current linked-project total; not period cash flow'],
+                    ['Outstanding amount', formatCurrency(metrics.finance.outstandingAmountAsOfNow), 'Current linked-project balance, matching the existing dashboard']
+                ]);
+                renderDepartments(report.availableDepartments);
+                renderDepartmentRows(report.byDepartment);
+                renderUnsupported(report.unsupportedMetrics);
+                errorBanner.dataset.visible = 'false';
+                errorBanner.textContent = '';
+            }
+
+            async function loadReport() {
+                clearReport();
+                errorBanner.dataset.visible = 'false';
+                errorBanner.textContent = '';
+                try {
+                    const report = await window.crmApi.getDepartmentPerformance(periodFilter.value, selectedDepartment);
+                    renderReport(report);
+                } catch (error) {
+                    if (error.status === 401) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    errorBanner.textContent = error.message || 'Unable to load department performance.';
+                    errorBanner.dataset.visible = 'true';
+                }
+            }
+
+            periodFilter.addEventListener('change', loadReport);
+            departmentFilter.addEventListener('change', () => {
+                selectedDepartment = departmentFilter.value;
+                loadReport();
+            });
+
+            loadReport();
+        })();
+    </script>
+</body>
+</html>

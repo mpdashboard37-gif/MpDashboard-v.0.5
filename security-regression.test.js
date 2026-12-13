@@ -197,10 +197,16 @@ test('login, authenticated API requests, logout, and session invalidation use th
 
   const userResponse = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie }, credentials: 'same-origin' });
   assert.equal(userResponse.status, 200);
-  assert.equal((await userResponse.json()).user.id, 'security-test-user');
+  const staffSession = await userResponse.json();
+  assert.equal(staffSession.user.id, 'security-test-user');
+  assert.equal(staffSession.user.role, 'Sales Executive');
 
   const leadsResponse = await fetch(`${baseUrl}/api/leads`, { headers: { Cookie: cookie }, credentials: 'same-origin' });
   assert.equal(leadsResponse.status, 200);
+
+  const staffManagementResponse = await fetch(`${baseUrl}/api/staff`, { headers: { Cookie: cookie }, credentials: 'same-origin' });
+  assert.equal(staffManagementResponse.status, 403);
+  assert.match((await staffManagementResponse.json()).error, /Only Owner\/Super Admin/);
 
   const importResponse = await fetch(`${baseUrl}/api/lead-imports/preview`, {
     method: 'POST',
@@ -247,6 +253,133 @@ test('login, authenticated API requests, logout, and session invalidation use th
   assert.equal(invalidatedResponse.status, 401);
   assert.doesNotMatch(logs, new RegExp(syntheticPassword));
   assert.doesNotMatch(logs, /synthetic-bearer-marker/);
+});
+
+test('Admin/Owner login keeps its role and staff-management permission', async () => {
+  const adminLogin = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: baseUrl },
+    body: JSON.stringify({ loginId: 'varunkv@inpacepower.com', password: syntheticAdminPassword })
+  });
+  assert.equal(adminLogin.status, 200);
+  const cookieHeader = adminLogin.headers.get('set-cookie') || '';
+  const cookie = cookieHeader.split(';', 1)[0];
+  assert.match(cookieHeader, /;\s*HttpOnly/i);
+
+  const sessionResponse = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } });
+  assert.equal(sessionResponse.status, 200);
+  assert.equal((await sessionResponse.json()).user.role, 'Admin/Owner');
+
+  const staffManagementResponse = await fetch(`${baseUrl}/api/staff`, { headers: { Cookie: cookie } });
+  assert.equal(staffManagementResponse.status, 200);
+});
+
+test('active users with missing or unsupported roles are denied without a session', async () => {
+  const roleTempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mp-dashboard-role-auth-'));
+  const databasePath = path.join(roleTempDir, 'crm.sqlite');
+  const storagePath = path.join(roleTempDir, 'crm-files');
+  const port = await getFreePort();
+  const roleBaseUrl = `http://127.0.0.1:${port}`;
+  const password = `Synthetic-${crypto.randomBytes(24).toString('hex')}`;
+  const sessionSecret = 'synthetic-invalid-role-session-secret';
+  const roleServer = spawn(process.execPath, ['-e', `require('./server.js');`], {
+    cwd: __dirname,
+    env: {
+      ...process.env,
+      PORT: String(port),
+      NODE_ENV: 'test',
+      DATABASE_MODE: 'sqlite',
+      SQLITE_DB_PATH: databasePath,
+      ADMIN_INITIAL_PASSWORD: password,
+      SESSION_SECRET: sessionSecret,
+      CORS_ORIGIN: roleBaseUrl,
+      CRM_FILE_STORAGE_ROOT: storagePath,
+      GOOGLE_CLIENT_ID: '',
+      GOOGLE_CLIENT_SECRET: ''
+    },
+    stdio: 'ignore'
+  });
+
+  try {
+    let ready = false;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      if (roleServer.exitCode !== null) throw new Error('Isolated role-auth server exited before becoming ready.');
+      try {
+        const response = await fetch(`${roleBaseUrl}/api/health`, { signal: AbortSignal.timeout(500) });
+        if (response.ok) {
+          ready = true;
+          break;
+        }
+      } catch (error) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    assert.equal(ready, true, 'isolated role-auth server should start');
+
+    const database = new DatabaseSync(databasePath);
+    const salt = crypto.randomBytes(16).toString('hex');
+    const passwordHash = `scrypt$${salt}$${crypto.scryptSync(password, salt, 64).toString('hex')}`;
+    const createdAt = new Date().toISOString();
+    for (const [id, loginId, role, status, accountStatus] of [
+      ['missing-role-user', 'missing-role@test.invalid', '', 'Active', 'ACTIVE'],
+      ['unsupported-role-user', 'unsupported-role@test.invalid', 'Unmapped Role', 'Active', 'ACTIVE'],
+      ['inactive-user', 'inactive@test.invalid', 'Sales Executive', 'Inactive', 'DEACTIVATED']
+    ]) {
+      database.prepare('INSERT INTO staff (id, employee_id, name, email, department, designation, login_id, password_hash, role, status, account_status, failed_login_attempts, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)')
+        .run(id, id, 'Synthetic Role Test', loginId, 'QA', 'CRM User', loginId, passwordHash, role, status, accountStatus, createdAt);
+    }
+    database.close();
+
+    for (const loginId of ['missing-role@test.invalid', 'unsupported-role@test.invalid']) {
+      const login = await fetch(`${roleBaseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: roleBaseUrl },
+        body: JSON.stringify({ loginId, password })
+      });
+      assert.equal(login.status, 403);
+      assert.equal(login.headers.has('set-cookie'), false);
+      const result = await login.json();
+      assert.equal(result.code, 'INVALID_ROLE');
+      assert.match(result.error, /role is missing or invalid/i);
+    }
+
+    const inactiveLogin = await fetch(`${roleBaseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: roleBaseUrl },
+      body: JSON.stringify({ loginId: 'inactive@test.invalid', password })
+    });
+    assert.equal(inactiveLogin.status, 423);
+    assert.equal(inactiveLogin.headers.has('set-cookie'), false);
+    const inactiveResult = await inactiveLogin.json();
+    assert.equal(inactiveResult.code, 'ACCOUNT_DEACTIVATED');
+    assert.match(inactiveResult.error, /account has been deactivated/i);
+
+    const sessionDatabase = new DatabaseSync(databasePath);
+    const token = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHmac('sha256', sessionSecret).update(token).digest('hex');
+    sessionDatabase.prepare('INSERT INTO sessions (token_hash, staff_id, user_json, expires_at, created_at) VALUES (?, ?, ?, ?, ?)')
+      .run(tokenHash, 'unsupported-role-user', JSON.stringify({ id: 'unsupported-role-user', role: 'Unmapped Role' }), new Date(Date.now() + 60_000).toISOString(), createdAt);
+    sessionDatabase.close();
+
+    const invalidSession = await fetch(`${roleBaseUrl}/api/auth/me`, { headers: { Cookie: `crm_session=${token}` } });
+    assert.equal(invalidSession.status, 403);
+    assert.equal((await invalidSession.json()).code, 'INVALID_ROLE');
+    const revokedSessionDatabase = new DatabaseSync(databasePath, { readOnly: true });
+    try {
+      assert.equal(revokedSessionDatabase.prepare('SELECT COUNT(*) AS count FROM sessions WHERE token_hash = ?').get(tokenHash).count, 0);
+    } finally {
+      revokedSessionDatabase.close();
+    }
+  } finally {
+    if (roleServer.exitCode === null) {
+      roleServer.kill('SIGTERM');
+      await Promise.race([
+        new Promise((resolve) => roleServer.once('exit', resolve)),
+        new Promise((resolve) => setTimeout(resolve, 3000))
+      ]);
+    }
+    fs.rmSync(roleTempDir, { recursive: true, force: true });
+  }
 });
 
 test('Admin/Owner can preview and process a persistent import without creating leads on upload', async () => {

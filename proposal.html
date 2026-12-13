@@ -1124,6 +1124,234 @@
                 padding: 12px;
             }
         }
+
+        #formView .proposal-workspace {
+            grid-template-columns: minmax(230px, .82fr) minmax(390px, 1.18fr) minmax(320px, .95fr);
+            gap: 16px;
+        }
+
+        #formView .proposal-fields {
+            display: contents;
+        }
+
+        #formView #customerProjectSection {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        #formView #systemConfigurationSection,
+        #formView #equipmentSpecificationsSection,
+        #formView #pricingSection,
+        #formView #paymentTermsSection {
+            grid-column: 2;
+        }
+
+        #formView .proposal-workspace > aside {
+            grid-column: 3;
+            grid-row: 1 / span 5;
+            min-width: 0;
+        }
+
+        #formView .proposal-section-nav {
+            justify-content: space-between;
+        }
+
+        #formView .proposal-section-nav a {
+            flex: 1 1 0;
+            justify-content: center;
+        }
+
+        .proposal-step-number {
+            display: inline-grid;
+            width: 23px;
+            height: 23px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            font-size: 11px;
+        }
+
+        .proposal-preview-card {
+            position: sticky;
+            top: 16px;
+            border: 1px solid #d5dee8;
+            border-radius: 14px;
+            background: #fff;
+            padding: 14px;
+            box-shadow: 0 14px 32px rgb(19 45 75 / 8%);
+        }
+
+        .proposal-preview-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .proposal-preview-paper {
+            display: flex;
+            aspect-ratio: 210 / 297;
+            min-height: 490px;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #d8e0e8;
+            background: #fff;
+            padding: clamp(12px, 1.3vw, 20px);
+            color: #23364a;
+            box-shadow: 0 5px 16px rgb(15 35 55 / 9%);
+        }
+
+        .proposal-preview-paper * {
+            min-width: 0;
+        }
+
+        .proposal-preview-brand {
+            width: 54px;
+            height: 44px;
+            flex: 0 0 auto;
+            object-fit: contain;
+        }
+
+        .proposal-preview-rule {
+            border: 0;
+            border-top: 1px solid #dce4ec;
+        }
+
+        .proposal-preview-label {
+            color: #64748b;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+
+        .proposal-preview-value {
+            overflow-wrap: anywhere;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .proposal-preview-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid #edf1f5;
+            padding: 4px 0;
+            font-size: 9px;
+        }
+
+        .proposal-preview-total {
+            border-radius: 6px;
+            background: #102d50;
+            padding: 8px 9px;
+            color: #fff;
+        }
+
+        .proposal-preview-paper--expanded {
+            width: min(100%, 210mm);
+            min-height: 0;
+            margin: 0 auto;
+        }
+
+        .proposal-preview-footer {
+            margin-top: auto;
+            border-top: 1px solid #dce4ec;
+            padding-top: 7px;
+            color: #64748b;
+            font-size: 7px;
+        }
+
+        #liveProposalSummary {
+            display: none;
+        }
+
+        #customerFields > label {
+            display: block;
+            min-width: 0;
+        }
+
+        #customerFields .field {
+            min-height: 40px;
+            font-size: 12px;
+        }
+
+        #customerFields textarea.field {
+            min-height: 62px;
+            resize: vertical;
+        }
+
+        #projectDetailsFields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 1360px) {
+            #formView .proposal-workspace {
+                grid-template-columns: minmax(220px, .78fr) minmax(350px, 1.22fr);
+            }
+
+            #formView .proposal-workspace > aside {
+                grid-column: 1 / -1;
+                grid-row: auto;
+                position: static;
+            }
+
+            .proposal-preview-card {
+                position: static;
+            }
+
+            .proposal-preview-paper {
+                width: min(100%, 560px);
+                min-height: 600px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 767px) {
+            #formView .proposal-workspace {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #formView #customerProjectSection,
+            #formView #systemConfigurationSection,
+            #formView #equipmentSpecificationsSection,
+            #formView #pricingSection,
+            #formView #paymentTermsSection,
+            #formView .proposal-workspace > aside {
+                grid-column: 1;
+                grid-row: auto;
+            }
+
+            #formView .proposal-section-nav {
+                justify-content: flex-start;
+            }
+
+            #formView .proposal-section-nav a {
+                flex: 0 0 auto;
+            }
+
+            .proposal-preview-card {
+                padding: 10px;
+            }
+
+            .proposal-preview-paper {
+                min-height: 540px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            #projectDetailsFields {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .proposal-preview-paper {
+                min-height: 500px;
+                padding: 11px;
+            }
+        }
     </style>
 </head>
 
@@ -1242,13 +1470,11 @@
                             <p id="headerProposalVersion" class="mt-1 text-xs text-slate-500">Version 1</p>
                         </div>
                     </div>
-                    <nav class="proposal-section-nav" aria-label="Proposal sections">
-                        <a href="#customerProjectSection"><span class="material-symbols-outlined">person</span>Customer</a>
-                        <a href="#systemConfigurationSection"><span class="material-symbols-outlined">solar_power</span>System design</a>
-                        <a href="#equipmentSpecificationsSection"><span class="material-symbols-outlined">precision_manufacturing</span>Equipment</a>
-                        <a href="#pricingSection"><span class="material-symbols-outlined">payments</span>Pricing</a>
-                        <a href="#paymentTermsSection"><span class="material-symbols-outlined">contract</span>Terms &amp; payment</a>
-                        <a href="#liveProposalSummary"><span class="material-symbols-outlined">summarize</span>Summary</a>
+                    <nav class="proposal-section-nav" aria-label="Proposal steps">
+                        <a href="#customerProjectSection"><span class="proposal-step-number">1</span>Customer &amp; Project</a>
+                        <a href="#systemConfigurationSection"><span class="proposal-step-number">2</span>System &amp; Pricing</a>
+                        <a href="#paymentTermsSection"><span class="proposal-step-number">3</span>Payment Terms</a>
+                        <a href="#liveProposalPreview"><span class="proposal-step-number">4</span>Proposal Preview</a>
                     </nav>
                     <div class="proposal-release-review-note" role="note">
                         <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
@@ -1278,6 +1504,17 @@
                                         <option value="">Select a lead</option>
                                     </select>
                                     <div id="customerFields" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                    </div>
+                                    <div class="mt-5 border-t border-slate-200 pt-4">
+                                        <h3 class="font-semibold text-slate-800">Project details</h3>
+                                        <p class="mt-1 text-xs text-slate-500">Prefilled from the CRM lead where available; confirm site details before issue.</p>
+                                        <div id="projectDetailsFields" class="mt-3">
+                                            <label><span class="label">Project Location</span><input class="field" name="projectLocation" maxlength="240" autocomplete="street-address"></label>
+                                            <label><span class="label">Roof Type</span><input class="field" name="roofType" maxlength="120" placeholder="Confirm from site survey"></label>
+                                            <label><span class="label">Connection Type</span><input class="field" name="connectionType" maxlength="120" placeholder="Confirm from site survey"></label>
+                                            <label class="flex items-center gap-2 self-end pb-2 text-sm"><input class="h-4 w-4" type="checkbox" data-subsidy-eligibility><span>Subsidy eligibility verified</span></label>
+                                        </div>
+                                        <p class="mt-2 text-xs leading-5 text-slate-500">Any benefit remains an estimate subject to official approval; it does not reduce the project contract price.</p>
                                     </div>
                                 </section>
                                 <section id="systemConfigurationSection" class="section">
@@ -1406,12 +1643,6 @@
                                                 subsidy benefit</span><input class="field money" name="subsidy"
                                                 type="number" min="0" readonly
                                                 title="Fixed estimate applies only after eligibility is verified."></label>
-                                        <label class="flex items-center gap-2 text-sm sm:col-span-2"><input
-                                                class="h-4 w-4" type="checkbox"
-                                                data-subsidy-eligibility><span>Eligibility verified for the
-                                                estimated ₹78,000 PM Surya Ghar benefit. Subject to official approval;
-                                                does not
-                                                reduce the project contract price.</span></label>
                                     </div>
                                     <div class="mt-5 grid gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-5">
                                         <div><span class="label">Subtotal</span><strong id="subtotal"
@@ -1489,7 +1720,17 @@
                                     </details>
                                 </section>
                             </div>
-                            <aside aria-label="Live proposal summary">
+                            <aside aria-label="Live proposal preview">
+                                <div id="liveProposalPreview" class="proposal-preview-card">
+                                    <div class="proposal-preview-toolbar">
+                                        <div>
+                                            <p class="text-xs font-bold uppercase tracking-[.15em] text-slate-500">Live A4 preview</p>
+                                            <p class="text-sm font-bold text-slate-900">Proposal document</p>
+                                        </div>
+                                        <button type="button" id="expandProposalPreview" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Open preview</button>
+                                    </div>
+                                    <article id="proposalPreviewPaper" class="proposal-preview-paper" aria-label="Live proposal document preview" aria-live="polite"></article>
+                                </div>
                                 <details id="liveProposalSummary" class="proposal-summary" open>
                                     <summary>
                                         <span><span class="block text-xs font-semibold uppercase text-emerald-700">Live
@@ -1550,7 +1791,7 @@
                                     Draft</button>
                                 <button type="submit" id="generateProposalButton"
                                     class="min-h-11 px-5 py-3 text-sm text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">Generate
-                                    Proposal</button>
+                                    PDF</button>
                             </div>
                         </div>
                     </form>
@@ -2596,6 +2837,7 @@
     </script>
     <script src="/services/equipment-catalogue.js"></script>
     <script src="/js/equipment-catalogue.js"></script>
+    <script src="/js/proposal-generator-ui.js"></script>
 </body>
 
 </html>

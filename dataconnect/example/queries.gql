@@ -1,0 +1,143 @@
+mutation CreateUser($data: User_Data!) @auth(level: USER) {
+  user_insert(data: $data)
+}
+
+mutation UpdateUser($key: User_Key!, $data: User_Data!) @auth(level: USER) {
+  user_update(key: $key, data: $data)
+}
+
+mutation DeleteUser($key: User_Key!) @auth(level: USER) {
+  user_delete(key: $key)
+}
+
+query GetUser($key: User_Key!) @auth(level: USER) {
+  user(key: $key) {
+    uid name email role phoneNumber assignedBranch
+  }
+}
+
+query ListUsers @auth(level: USER) {
+  users {
+    uid name email role
+  }
+}
+
+mutation CreateLead($data: Lead_Data!) @auth(level: USER) {
+  lead_insert(data: $data)
+}
+
+mutation UpdateLead($key: Lead_Key!, $data: Lead_Data!) @auth(level: USER) {
+  lead_update(key: $key, data: $data)
+}
+
+mutation DeleteLead($key: Lead_Key!) @auth(level: USER) {
+  lead_delete(key: $key)
+}
+
+query GetLead($key: Lead_Key!) @auth(level: USER) {
+  lead(key: $key) {
+    customerName email status createdAt phone leadSource
+  }
+}
+
+query ListLeads @auth(level: USER) {
+  leads {
+    customerName email status
+  }
+}
+
+mutation CreateProject($data: Project_Data!) @auth(level: USER) {
+  project_insert(data: $data)
+}
+
+mutation UpdateProject($key: Project_Key!, $data: Project_Data!) @auth(level: USER) {
+  project_update(key: $key, data: $data)
+}
+
+mutation DeleteProject($key: Project_Key!) @auth(level: USER) {
+  project_delete(key: $key)
+}
+
+query GetProject($key: Project_Key!) @auth(level: USER) {
+  project(key: $key) {
+    status installationAddress startDate completionDate surveyPhotosUrl proposalUrl
+  }
+}
+
+query ListProjects @auth(level: USER) {
+  projects {
+    status installationAddress startDate
+  }
+}
+
+mutation CreatePayment($data: Payment_Data!) @auth(level: USER) {
+  payment_insert(data: $data)
+}
+
+mutation UpdatePayment($key: Payment_Key!, $data: Payment_Data!) @auth(level: USER) {
+  payment_update(key: $key, data: $data)
+}
+
+mutation DeletePayment($key: Payment_Key!) @auth(level: USER) {
+  payment_delete(key: $key)
+}
+
+query GetPayment($key: Payment_Key!) @auth(level: USER) {
+  payment(key: $key) {
+    amount paymentDate status paymentMethod transactionReference
+  }
+}
+
+query ListPayments @auth(level: USER) {
+  payments {
+    amount paymentDate status
+  }
+}
+
+mutation CreateInventoryItem($data: InventoryItem_Data!) @auth(level: USER) {
+  inventoryItem_insert(data: $data)
+}
+
+mutation UpdateInventoryItem($key: InventoryItem_Key!, $data: InventoryItem_Data!) @auth(level: USER) {
+  inventoryItem_update(key: $key, data: $data)
+}
+
+mutation DeleteInventoryItem($key: InventoryItem_Key!) @auth(level: USER) {
+  inventoryItem_delete(key: $key)
+}
+
+query GetInventoryItem($key: InventoryItem_Key!) @auth(level: USER) {
+  inventoryItem(key: $key) {
+    itemName sku quantityAvailable unitPrice lastRestockDate warehouseLocation
+  }
+}
+
+query ListInventoryItems @auth(level: PUBLIC, insecureReason: "Public inventory list for catalog visibility.") {
+  inventoryItems {
+    itemName sku quantityAvailable unitPrice
+  }
+}
+
+mutation CreateNote($data: Note_Data!) @auth(level: USER) {
+  note_insert(data: $data)
+}
+
+mutation UpdateNote($key: Note_Key!, $data: Note_Data!) @auth(level: USER) {
+  note_update(key: $key, data: $data)
+}
+
+mutation DeleteNote($key: Note_Key!) @auth(level: USER) {
+  note_delete(key: $key)
+}
+
+query GetNote($key: Note_Key!) @auth(level: USER) {
+  note(key: $key) {
+    parentId content timestamp
+  }
+}
+
+query ListNotes @auth(level: USER) {
+  notes {
+    parentId content timestamp
+  }
+}

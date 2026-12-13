@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fcff"/>
+      <stop offset=".52" stop-color="#eef6ff"/>
+      <stop offset="1" stop-color="#f5f2ff"/>
+    </linearGradient>
+    <linearGradient id="blue-wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8ec8f4" stop-opacity=".68"/>
+      <stop offset=".52" stop-color="#668fe9" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#8674e8" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="purple-wave" x1="0" y1="0" x2="1" y2=".5">
+      <stop offset="0" stop-color="#6ea6ed" stop-opacity=".3"/>
+      <stop offset=".55" stop-color="#8078e8" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#a595ed" stop-opacity=".42"/>
+    </linearGradient>
+    <radialGradient id="blue-glow">
+      <stop offset="0" stop-color="#a8d7ff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#a8d7ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet-glow">
+      <stop offset="0" stop-color="#c5afff" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#c5afff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft-glow" x="-30%" y="-80%" width="160%" height="260%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <ellipse cx="350" cy="850" rx="520" ry="260" fill="url(#blue-glow)" filter="url(#soft-glow)"/>
+  <ellipse cx="1270" cy="850" rx="500" ry="260" fill="url(#violet-glow)" filter="url(#soft-glow)"/>
+  <path d="M0 755 C190 695 315 722 470 770 C660 830 808 795 980 736 C1190 665 1380 700 1600 748 V1000 H0Z" fill="url(#blue-wave)"/>
+  <path d="M0 835 C210 760 370 790 550 840 C760 898 950 845 1110 790 C1310 720 1450 770 1600 806 V1000 H0Z" fill="url(#purple-wave)"/>
+  <path d="M0 900 C230 830 370 853 585 900 C830 954 1010 908 1195 857 C1360 812 1485 840 1600 866 V1000 H0Z" fill="#6b8fe5" fill-opacity=".12"/>
+</svg>

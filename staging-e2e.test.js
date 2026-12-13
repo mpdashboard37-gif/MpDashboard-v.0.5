@@ -459,6 +459,7 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
     assert.equal(emptyGroups.status, 200);
     assert.equal(emptyGroups.data.groups.newLeads.length, 0);
     assert.equal(emptyGroups.data.groups.hotDeals.length, 0);
+    assert.deepEqual(emptyGroups.data.groups.recentActivities, []);
     await ownerPage.waitForFunction(() => document.querySelector('#reportChart .report-empty')?.textContent.includes('No lead stage data'));
     for (const tab of ['stage', 'sources', 'priority', 'funnel', 'trend']) {
         await ownerPage.locator(`#reportTab-${tab}`).click();
@@ -512,6 +513,9 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
             .run('E2E-DASHBOARD-TODAY-FOLLOWUP', insertedLeadIds[0], `${today}T23:00:00`, 'Call', dashboardUser.id, 'Scheduled', 'Synthetic dashboard test', dashboardUser.id, timestamp, 'Synthetic dashboard follow-up', 'PENDING');
         fixtureDb.prepare('INSERT INTO surveys (id, lead_id, survey_date, assigned_to, customer, address, sanctioned_load, electricity_details, roof_information, recommended_capacity, remarks, status, survey_type, completion_data_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
             .run('E2E-DASHBOARD-TODAY-SURVEY', insertedLeadIds[0], `${today}T20:00:00`, dashboardUser.id, fixtureLeads[0].name, 'Synthetic survey location', '5 kW', '{}', '{}', '5 kW', '', 'Scheduled', 'Rooftop PV', JSON.stringify({ propertyType: 'Residential', proposedSystemCapacity: '5 kW' }));
+        const insertActivity = fixtureDb.prepare('INSERT INTO lead_activities (id, lead_id, activity_type, title, description, user_id, related_record_type, related_record_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        insertActivity.run('E2E-DASHBOARD-ACTIVITY-TODAY', insertedLeadIds[0], 'CALL', 'Synthetic dashboard activity today', 'Dashboard activity fixture', dashboardUser.id, 'lead', insertedLeadIds[0], `${today}T13:00:00`);
+        insertActivity.run('E2E-DASHBOARD-ACTIVITY-OUTSIDE-MONTH', insertedLeadIds[4], 'CALL', 'Synthetic dashboard activity outside month', 'Dashboard activity fixture', dashboardUser.id, 'lead', insertedLeadIds[4], `${insertedDates[4]}T13:00:00`);
     } finally {
         fixtureDb.close();
     }
@@ -527,8 +531,12 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
         document.querySelector('#newDashboardTotalLeads')?.textContent.trim() === '5'
         && document.querySelector('#reportChart .report-bar')
         && document.querySelectorAll('#newNewLeadsBody tr:not(.dashboard-empty) .dashboard-actions a').length >= 4
+        && document.querySelector('#recentActivitiesList')?.textContent.includes('Synthetic dashboard activity today')
     );
     await ownerPage.setViewportSize({ width: 1440, height: 900 });
+    const recentActivitiesText = await ownerPage.locator('#recentActivitiesList').innerText();
+    assert.match(recentActivitiesText, /Synthetic dashboard activity today/);
+    assert.match(recentActivitiesText, /Synthetic Dashboard Owner/);
     assert.equal(await ownerPage.locator('#dashboardWelcomeName').innerText(), 'Synthetic Dashboard Owner');
     assert.equal(await ownerPage.locator('#dashboardCurrentDate').getAttribute('datetime'), localDateKey(new Date()));
     assert.equal(await ownerPage.locator('.dashboard-overview .kpi-card').count(), 4);
@@ -536,8 +544,8 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
     const reportButtonCount = await ownerPage.locator('[data-report-tab]').count();
     const reportUrl = ownerPage.url();
     const reportTabs = [
-        ['stage', 'Leads by Stage'],
-        ['sources', 'Lead Sources'],
+        ['stage', 'Pipeline overview'],
+        ['sources', 'Pipeline overview'],
         ['priority', 'Lead Priority'],
         ['funnel', 'Leads Funnel'],
         ['trend', 'Leads Trend']
@@ -559,7 +567,7 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
             const container = document.querySelector('#reportChart');
             return {
                 selected: active.getAttribute('aria-selected'),
-                background: activeStyle.backgroundImage,
+                backgroundColor: activeStyle.backgroundColor,
                 shadow: activeStyle.boxShadow,
                 title: document.querySelector('#reportChartTitle')?.textContent,
                 chartCount: container.querySelectorAll('svg,.report-donut,.report-funnel').length,
@@ -575,7 +583,7 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
         profileAvatar: document.querySelector('#profileButton img')?.src,
         sidebarAvatar: document.querySelector('#sidebarUserAvatar')?.src,
         stageValues: [...document.querySelectorAll('#reportChart .report-bar title')].map((node) => node.textContent),
-        onlyOneChart: document.querySelectorAll('#reportChart svg, #reportChart .report-donut, #reportChart .report-funnel').length,
+        stageAndSourceChartCount: document.querySelectorAll('#reportChart svg, #reportChart .report-donut, #reportChart .report-funnel').length,
         newLeadActionLinks: document.querySelectorAll('#newNewLeadsBody tr:not(.dashboard-empty) .dashboard-actions a').length,
         pageWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth
@@ -611,16 +619,16 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
         assert.equal(result.enabled, true);
         assert.equal(result.selected, 'true');
         assert.equal(result.title, result.expectedTitle);
-        assert.match(result.background, /linear-gradient/);
-        assert.match(result.shadow, /128, 93, 255/);
-        assert.equal(result.chartCount, 1);
+        assert.notEqual(result.backgroundColor, 'rgba(0, 0, 0, 0)');
+        assert.notEqual(result.shadow, 'none');
+        assert.equal(result.chartCount, result.tab === 'stage' || result.tab === 'sources' ? 2 : 1);
         assert.equal(result.hasEmptyState, false);
     }
     assert.equal(allTimeDashboard.period, 'All Time');
     assert.equal(allTimeDashboard.leadCount, '5');
     assert.equal(allTimeDashboard.profileAvatar, allTimeDashboard.sidebarAvatar);
     assert.equal(allTimeDashboard.stageValues.find((value) => value.startsWith('New Lead:')), 'New Lead: 3 leads');
-    assert.equal(allTimeDashboard.onlyOneChart, 1);
+    assert.equal(allTimeDashboard.stageAndSourceChartCount, 2);
     assert.deepEqual(sourceRows.map((row) => row.split(/\s+/)[0]), ['Meta', 'Website', 'Referral', 'Telecalling', 'Other']);
     assert.deepEqual(priorityRows.map((row) => row.split(/\s+/)[0]), ['Hot', 'Warm', 'Cold']);
     assert.deepEqual(funnelRows.find(([label]) => label === 'New Lead'), ['New Lead', '3', '60.0%']);
@@ -711,6 +719,8 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
     assert.equal(allGroups.data.groups.todaysFollowUps.length, 1);
     assert.equal(allGroups.data.groups.scheduledSurveys.length, 1);
     assert.equal(allGroups.data.groups.pendingProposals.length, 1);
+    assert.ok(allGroups.data.groups.recentActivities.some((activity) => activity.title === 'Synthetic dashboard activity today'));
+    assert.ok(allGroups.data.groups.recentActivities.some((activity) => activity.title === 'Synthetic dashboard activity outside month'));
     const todayMetrics = await browserApi(ownerPage, '/api/dashboard?period=today');
     assert.equal(todayMetrics.data.metrics.opportunities, 1);
     assert.equal(todayMetrics.data.metrics.pipelineValue, 125000);
@@ -739,6 +749,8 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
     assert.equal(todayGroups.data.groups.scheduledSurveys[0].property_type, 'Residential');
     assert.equal(todayGroups.data.groups.pendingProposals.length, 1);
     assert.equal(todayGroups.data.groups.pendingProposals[0].proposal_id, proposal.data.proposal.id);
+    assert.ok(todayGroups.data.groups.recentActivities.some((activity) => activity.title === 'Synthetic dashboard activity today'));
+    assert.equal(todayGroups.data.groups.recentActivities.some((activity) => activity.title === 'Synthetic dashboard activity outside month'), false);
     assert.equal((await browserApi(ownerPage, '/api/dashboard/groups?period=bad')).status, 400);
 
     const foreignContext = await browser.newContext();
@@ -749,12 +761,14 @@ test('dashboard APIs return period-filtered metrics and permission-scoped groups
     assert.equal(foreignGroups.status, 200);
     assert.equal(foreignGroups.data.groups.newLeads.some((lead) => insertedLeadIds.includes(lead.lead_id)), false);
     assert.equal(foreignGroups.data.groups.hotDeals.some((lead) => insertedLeadIds.includes(lead.lead_id)), false);
+    assert.equal(foreignGroups.data.groups.recentActivities.some((activity) => activity.title.startsWith('Synthetic dashboard activity')), false);
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();
     await browserLogin(adminPage, { loginId: 'varunkv@inpacepower.com', password: serverEnvironment.ADMIN_INITIAL_PASSWORD });
     await adminPage.waitForURL('**/index.html', { waitUntil: 'domcontentloaded', timeout: 10000 });
     const adminGroups = await browserApi(adminPage, '/api/dashboard/groups?period=today');
     assert.equal(adminGroups.data.groups.hotDeals.some((lead) => insertedLeadIds.includes(lead.lead_id)), true);
+    assert.equal(adminGroups.data.groups.recentActivities.some((activity) => activity.title === 'Synthetic dashboard activity today'), true);
     await foreignContext.close();
     await adminContext.close();
 });

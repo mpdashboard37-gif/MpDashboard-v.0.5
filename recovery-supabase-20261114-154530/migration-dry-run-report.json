@@ -1,0 +1,421 @@
+﻿{
+  "mode": "read-only-dry-run",
+  "source": "SQLite schema and row counts only; no row values were read.",
+  "tableCount": 41,
+  "totalRows": 689,
+  "tables": [
+    {
+      "table": "access_requests",
+      "columns": 14,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 0,
+      "rows": 1
+    },
+    {
+      "table": "app_settings",
+      "columns": 6,
+      "primaryKeyColumns": [
+        "key"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 0,
+      "rows": 1
+    },
+    {
+      "table": "audit_logs",
+      "columns": 7,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 0,
+      "foreignKeys": 0,
+      "rows": 408
+    },
+    {
+      "table": "bookings",
+      "columns": 9,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 2,
+      "rows": 0
+    },
+    {
+      "table": "commissioning",
+      "columns": 9,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "equipment_catalogue",
+      "columns": 23,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 0,
+      "rows": 45
+    },
+    {
+      "table": "follow_ups",
+      "columns": 21,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 1
+    },
+    {
+      "table": "installations",
+      "columns": 9,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "inventory",
+      "columns": 31,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 3,
+      "foreignKeys": 0,
+      "rows": 0
+    },
+    {
+      "table": "inventory_categories",
+      "columns": 5,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 0,
+      "rows": 0
+    },
+    {
+      "table": "inventory_movements",
+      "columns": 15,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "inventory_reservations",
+      "columns": 10,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "inventory_transactions",
+      "columns": 7,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "invoices",
+      "columns": 7,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "lead_activities",
+      "columns": 11,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 26
+    },
+    {
+      "table": "lead_communications",
+      "columns": 9,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "lead_documents",
+      "columns": 12,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 3
+    },
+    {
+      "table": "lead_followers",
+      "columns": 3,
+      "primaryKeyColumns": [
+        "lead_id",
+        "staff_id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 2,
+      "rows": 0
+    },
+    {
+      "table": "lead_import_lock",
+      "columns": 2,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "lead_imports",
+      "columns": 14,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 2
+    },
+    {
+      "table": "lead_notes",
+      "columns": 6,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "lead_stage_history",
+      "columns": 8,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 18
+    },
+    {
+      "table": "leads",
+      "columns": 24,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 3,
+      "foreignKeys": 0,
+      "rows": 15
+    },
+    {
+      "table": "material_request_items",
+      "columns": 7,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 2,
+      "rows": 0
+    },
+    {
+      "table": "material_requests",
+      "columns": 15,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 0,
+      "rows": 0
+    },
+    {
+      "table": "notifications",
+      "columns": 8,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 0,
+      "rows": 22
+    },
+    {
+      "table": "opportunities",
+      "columns": 20,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "password_reset_tokens",
+      "columns": 4,
+      "primaryKeyColumns": [
+        "token_hash"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 8
+    },
+    {
+      "table": "payments",
+      "columns": 8,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "project_materials",
+      "columns": 11,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "projects",
+      "columns": 6,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 2,
+      "rows": 0
+    },
+    {
+      "table": "proposal_records",
+      "columns": 54,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 1
+    },
+    {
+      "table": "proposals",
+      "columns": 8,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 2,
+      "rows": 0
+    },
+    {
+      "table": "quotations",
+      "columns": 11,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "sessions",
+      "columns": 5,
+      "primaryKeyColumns": [
+        "token_hash"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 1,
+      "rows": 130
+    },
+    {
+      "table": "staff",
+      "columns": 24,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 5,
+      "foreignKeys": 1,
+      "rows": 8
+    },
+    {
+      "table": "survey_files",
+      "columns": 15,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 2,
+      "rows": 0
+    },
+    {
+      "table": "surveys",
+      "columns": 20,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 1,
+      "rows": 0
+    },
+    {
+      "table": "system_errors",
+      "columns": 4,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 0,
+      "rows": 0
+    },
+    {
+      "table": "tasks",
+      "columns": 14,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 2,
+      "foreignKeys": 2,
+      "rows": 0
+    },
+    {
+      "table": "users",
+      "columns": 6,
+      "primaryKeyColumns": [
+        "id"
+      ],
+      "uniqueIndexes": 1,
+      "foreignKeys": 0,
+      "rows": 0
+    }
+  ],
+  "writesPerformed": false,
+  "destinationConnected": false
+}

@@ -20,6 +20,7 @@ const { SQLITE_LEAD_NUMBER_GLOB, isValidLeadNumber, nextLeadNumber, publicLeadNu
 const { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, parseLeadFile, toSafeCsv, validateLeadRows } = require('./services/lead-import');
 const { asPublicStatus, canImportLeads, createBulkLeadImportService } = require('./services/bulk-lead-import-service');
 const { canViewSurvey, canEditSurvey, canCreateSurveyRequest, canAssignSurvey } = require('./services/survey-permissions');
+const { getDepartmentPerformance, InvalidDepartmentFilterError } = require('./services/department-performance');
 const createPipelineRouter = require('./pipeline-api');
 const { OPPORTUNITY_STAGES, OPPORTUNITY_STAGE_ALIASES, normalizeOpportunityStage } = require('./pipeline-stages');
 const { FIXED_SUBSIDY_BENEFIT, getProposalPricingSlab: getConfiguredProposalPricingSlab, migrateLegacySolarPricing, proposalCommercialLines, proposalPricing: calculateConfiguredProposalPricing } = require('./services/proposal-pricing');
@@ -40,7 +41,7 @@ const ROOT = __dirname;
 const MAX_REQUEST_BODY_BYTES = 100 * 1024 * 1024;
 const SAFE_STATIC_EXTENSIONS = new Set(['.html', '.js', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.txt', '.xml']);
 const PUBLIC_STATIC_PATHS = new Set([
-    '/', '/index.html', '/login.html', '/sign-up.html', '/settings.html', '/staff.html', '/lead-management.html', '/bulk-lead-import.html', '/lead-details.html', '/inventory.html', '/pipeline.html', '/proposal.html', '/site-survey.html', '/task-list.html', '/crm-api.js', '/settings-ui.js', '/services/proposal-configuration.js', '/services/equipment-catalogue.js', '/robots.txt', '/favicon.ico'
+    '/', '/index.html', '/login.html', '/sign-up.html', '/settings.html', '/staff.html', '/lead-management.html', '/bulk-lead-import.html', '/lead-details.html', '/inventory.html', '/pipeline.html', '/proposal.html', '/site-survey.html', '/task-list.html', '/department-performance.html', '/crm-api.js', '/settings-ui.js', '/services/proposal-configuration.js', '/services/equipment-catalogue.js', '/robots.txt', '/favicon.ico'
 ]);
 const PUBLIC_STATIC_PREFIXES = ['/assets/', '/images/', '/css/', '/js/', '/fonts/', '/media/'];
 const SESSION_SECRET = String(process.env.SESSION_SECRET || '').trim();
@@ -414,6 +415,10 @@ const ROLE_ACCESS = {
     'Telecaller': 'own'
 };
 
+function hasConfiguredRole(role) {
+    return typeof role === 'string' && Object.prototype.hasOwnProperty.call(ROLE_ACCESS, role);
+}
+
 function hashPassword(value) {
     const salt = crypto.randomBytes(16).toString('hex');
     const derivedKey = crypto.scryptSync(String(value || ''), salt, 64).toString('hex');
@@ -519,6 +524,8 @@ function generateProposalPDFLegacy(proposalData) {
         try {
             const companyName = 'Inpace Power Pvt Ltd';
             const companyWebsite = 'https://inpacepowers.com';
+            const pricing = proposalData?.pricing || {};
+            const projectDetails = proposalData?.projectDetails || pricing.projectDetails || {};
             const logoPath = path.resolve(ROOT, 'assets', 'inpace-power-logo.jpeg');
             const rooftopPhotoPath = path.resolve(ROOT, 'assets', 'solar-rooftop.jpeg');
             if (!fs.existsSync(logoPath)) throw new Error('The official Inpace Power logo is unavailable.');
@@ -544,7 +551,6 @@ function generateProposalPDFLegacy(proposalData) {
             });
             doc.on('error', reject);
 
-            const pricing = proposalData.pricing || {};
             const colors = {
                 navy: '#102d50', navyDark: '#0b2039', blue: '#315b7d', orange: '#f58220',
                 green: '#27865c', ink: '#26364a', muted: '#64748b', line: '#d9e1e7',
@@ -922,6 +928,10 @@ function generateProposalPDFLegacy(proposalData) {
                 ['Inverter brand / model', `${cleanText(proposalData.inverterBrand)} / ${cleanText(componentConfiguration.find((item) => item.category === 'inverter')?.model)}`],
                 ['Inverter AC capacity', numberValue(proposalData.inverterCapacity) > 0 ? `${proposalData.inverterCapacity} kW` : 'Not provided'],
                 ['Structure', proposalData.structureType],
+                ['Project location', projectDetails.projectLocation],
+                ['Roof type', projectDetails.roofType],
+                ['Connection type', projectDetails.connectionType],
+                ['Subsidy eligibility', proposalData.subsidyEligibilityVerified ? 'Verified; subject to official approval' : 'Not verified'],
                 ['Battery', batteryRequired ? `${numberValue(proposalData.batteryCapacity) > 0 ? `${proposalData.batteryCapacity} kWh` : 'Capacity not provided'}` : 'Not selected'],
                 ['Net metering', proposalData.netMetering === undefined ? 'Not provided' : proposalData.netMetering ? 'Required' : 'Not required'],
                 ['DC panel capacity check', numberValue(proposalData.panelWattage) > 0 && numberValue(proposalData.panelCount) > 0 ? `${(proposalData.panelWattage * proposalData.panelCount / 1000).toFixed(2)} kW DC (calculated from entered values)` : 'Not calculated'],
@@ -1385,7 +1395,8 @@ function generateProposalPDF(proposalData) {
             const heroBottom = heroY + heroHeight;
             const coverX = 28;
             const coverWidth = pageWidth - coverX * 2;
-            const coverLocation = [proposalDataSafe.address, proposalDataSafe.city, proposalDataSafe.pincode]
+            const projectDetails = proposalDataSafe.projectDetails || pricing.projectDetails || {};
+            const coverLocation = [projectDetails.projectLocation || proposalDataSafe.address, proposalDataSafe.city, proposalDataSafe.pincode]
                 .filter(Boolean).join(', ');
             const coverCapacity = proposalDataSafe.systemCapacity
                 ? `${textValue(proposalDataSafe.systemCapacity)} kW`
@@ -1494,6 +1505,13 @@ function generateProposalPDF(proposalData) {
                 coverX + infoWidth + infoGap, firstInfoY, infoWidth, 76, drawLocationIcon);
             drawCoverInfoCard('System Type', coverSystemType,
                 coverX, 662, coverWidth, 62, drawSystemIcon, true);
+            const validityDate = new Date(`${proposalDataSafe.proposalDate}T00:00:00Z`);
+            if (Number(proposalDataSafe.validityDays) > 0 && !Number.isNaN(validityDate.getTime())) {
+                validityDate.setUTCDate(validityDate.getUTCDate() + Number(proposalDataSafe.validityDays));
+                writeText(`Valid until ${validityDate.toISOString().slice(0, 10)}`, coverX, 640, coverWidth, {
+                    size: 7.5, bold: true, color: colors.navy, align: 'center', maxHeight: 14
+                });
+            }
 
             doc.strokeColor(colors.orange).lineWidth(1.1).moveTo(90, 744).lineTo(194, 744).stroke();
             doc.strokeColor(colors.orange).lineWidth(1.1).moveTo(pageWidth - 194, 744).lineTo(pageWidth - 90, 744).stroke();
@@ -1512,7 +1530,7 @@ function generateProposalPDF(proposalData) {
             startPage(2);
             drawTitle('Welcome', 'A personal introduction from Inpace Power Pvt Ltd.');
             drawCard(left, 155, contentWidth, 91, { fill: colors.pale, stroke: colors.line });
-            const welcomeLocation = textValue(proposalDataSafe.city, proposalDataSafe.address);
+            const welcomeLocation = textValue(projectDetails.projectLocation, textValue(proposalDataSafe.city, proposalDataSafe.address));
             const welcomeDetails = [
                 ['REFERENCE', proposalNumber], ['CUSTOMER', proposalDataSafe.customerName],
                 ['LOCATION', welcomeLocation],
@@ -1702,6 +1720,14 @@ function generateProposalPDF(proposalData) {
                     fill: row ? colors.pale : colors.white, valueSize: 8
                 });
             });
+            drawCard(left, 284, contentWidth, 29, { fill: colors.pale, stroke: colors.line });
+            const projectLine = [
+                `Project location: ${projectDetails.projectLocation || 'To be confirmed'}`,
+                `Roof: ${projectDetails.roofType || 'To be confirmed'}`,
+                `Connection: ${projectDetails.connectionType || 'To be confirmed'}`,
+                `Subsidy eligibility: ${proposalDataSafe.subsidyEligibilityVerified ? 'Verified; subject to official approval' : 'Not verified'}`
+            ].join('   ·   ');
+            writeText(projectLine, left + 10, 292, contentWidth - 20, { size: 6.5, maxHeight: 14 });
             drawCard(left, 321, contentWidth, 31, { fill: colors.navy, stroke: colors.navy });
             writeText('CONCEPTUAL SYSTEM ARCHITECTURE · NOT A FINAL ENGINEERING SINGLE-LINE DIAGRAM', left + 12, 331, contentWidth - 24, { size: 7, bold: true, color: colors.white, maxHeight: 13 });
             const isHybridSystem = String(proposalDataSafe.systemType || '').toLowerCase() === 'hybrid';
@@ -1969,6 +1995,17 @@ function buildProposalPayload(body, lead, fallback = {}) {
     let details = {};
     try { details = lead?.details_json ? JSON.parse(lead.details_json) : {}; } catch (error) { details = {}; }
     const value = (key, defaultValue) => body[key] !== undefined ? body[key] : (fallback[key] !== undefined ? fallback[key] : defaultValue);
+    const savedProjectDetails = fallback.pricing?.projectDetails || {};
+    const projectDetails = {
+        projectLocation: String(value('projectLocation', savedProjectDetails.projectLocation || details.projectLocation || details.siteLocation || details.address || lead?.location || '')).trim(),
+        roofType: String(value('roofType', savedProjectDetails.roofType || details.roofType || details.roofInformation || lead?.roof_available || lead?.property_type || '')).trim(),
+        connectionType: String(value('connectionType', savedProjectDetails.connectionType || details.connectionType || details.electricityConnection || details.connectionPhase || '')).trim()
+    };
+    const projectDetailsError = [
+        ['Project location', projectDetails.projectLocation, 240],
+        ['Roof type', projectDetails.roofType, 120],
+        ['Connection type', projectDetails.connectionType, 120]
+    ].find(([, text, maximum]) => text.length > maximum);
     const systemCapacity = Number(value('systemCapacity', value('system_capacity', details.systemCapacity || details.requiredSolarCapacity || 0))) || 0;
     const systemType = String(value('systemType', fallback.pricing?.systemType || details.systemType || 'On-Grid')).trim();
     const pricingType = String(value('pricingType', fallback.pricing?.pricingType || 'Non-Subsidy')).trim();
@@ -2057,6 +2094,7 @@ function buildProposalPayload(body, lead, fallback = {}) {
         pricing.subsidyBenefitLabel = subsidyAmount > 0
             ? 'Estimated PM Surya Ghar benefit, subject to official approval'
             : 'No subsidy benefit applied; eligibility not verified';
+        pricing.projectDetails = projectDetails;
     }
     const validityDays = Number(value('validityDays', fallback.validityDays ?? fallback.pricing?.validityDays ?? 15));
     const rawPaymentSchedule = body.paymentSchedule !== undefined ? body.paymentSchedule : fallback.paymentSchedule;
@@ -2082,6 +2120,7 @@ function buildProposalPayload(body, lead, fallback = {}) {
         paymentSchedule: paymentScheduleResult.valid && paymentScheduleResult.structured ? paymentScheduleResult.milestones : [],
         paymentScheduleError: paymentScheduleResult.valid ? '' : paymentScheduleResult.error,
         subsidyEligibilityVerified, subsidyEligibilityError,
+        projectDetails, projectDetailsError,
         componentConfigurationError, configurationWarnings, projectMetricsError, projectMetrics,
         paymentTerms: String(value('paymentTerms', '')).trim(),
         customPaymentTerms: String(value('customPaymentTerms', '')).trim(), generationEstimate: String(value('generationEstimate', '')).trim(),
@@ -2598,6 +2637,20 @@ async function currentUser(request) {
         await repository.run('DELETE FROM sessions WHERE token_hash = ?', [sessionHash(token)]);
         return null;
     }
+    if (!hasConfiguredRole(staff.role)) {
+        sessions.delete(token);
+        sessionExpiries.delete(token);
+        await repository.run('DELETE FROM sessions WHERE token_hash = ?', [sessionHash(token)]);
+        request.authFailure = {
+            status: 403,
+            body: {
+                code: 'INVALID_ROLE',
+                title: 'Role Not Configured',
+                error: 'Your account role is missing or invalid. Please contact your administrator.'
+            }
+        };
+        return null;
+    }
     if (user.role !== staff.role) {
         user = { ...user, role: staff.role };
         sessions.set(token, user);
@@ -2609,7 +2662,8 @@ async function currentUser(request) {
 async function requireUser(request, response) {
     const user = await currentUser(request);
     if (!user) {
-        json(response, 401, { error: 'Authentication required.' });
+        const failure = request.authFailure;
+        json(response, failure?.status || 401, failure?.body || { error: 'Authentication required.' });
         return null;
     }
     return user;
@@ -2670,7 +2724,8 @@ function sessionCookie(token, rememberMe, secure = false) {
 }
 
 function canAccess(user, lead) {
-    const access = ROLE_ACCESS[user.role] || 'own';
+    const access = ROLE_ACCESS[user?.role];
+    if (!access) return false;
     if (access === 'all') return true;
     if (access === 'team') {
         const assigned = database.prepare('SELECT manager_id FROM staff WHERE id = ?').get(lead.assigned_to);
@@ -2712,7 +2767,8 @@ function duplicateLeadDetails(user, lead) {
 }
 
 async function canAccessLeadAsync(user, lead) {
-    const access = ROLE_ACCESS[user.role] || 'own';
+    const access = ROLE_ACCESS[user?.role];
+    if (!access) return false;
     if (access === 'all') return true;
     if (access === 'team') {
         const assigned = lead.assigned_to ? await repository.get('SELECT manager_id FROM staff WHERE id = ?', [lead.assigned_to]) : null;
@@ -3096,7 +3152,8 @@ function completeStage(user, lead, body) {
 }
 
 function accessibleLeadIds(user) {
-    const access = ROLE_ACCESS[user.role] || 'own';
+    const access = ROLE_ACCESS[user?.role];
+    if (!access) return [];
     if (access === 'all') return database.prepare('SELECT id FROM leads ORDER BY created_at DESC').all().map((lead) => lead.id);
     if (access === 'team') return database.prepare('SELECT id FROM leads WHERE assigned_to = ? OR assigned_to IN (SELECT id FROM staff WHERE manager_id = ?) ORDER BY created_at DESC').all(user.id, user.id).map((lead) => lead.id);
     return database.prepare('SELECT id FROM leads WHERE assigned_to = ? ORDER BY created_at DESC').all(user.id).map((lead) => lead.id);
@@ -3392,6 +3449,13 @@ async function handleApi(request, response, url) {
                 await repository.run('UPDATE staff SET failed_login_attempts = ?, locked_until = ? WHERE id = ?', [failedAttempts, lockedUntil, staff.id]);
             }
             return json(response, 401, { error: 'Invalid email or password. Please try again.' });
+        }
+        if (!hasConfiguredRole(staff.role)) {
+            return json(response, 403, {
+                code: 'INVALID_ROLE',
+                title: 'Role Not Configured',
+                error: 'Your account role is missing or invalid. Please contact your administrator.'
+            });
         }
         await repository.run('UPDATE staff SET failed_login_attempts = 0, locked_until = NULL WHERE id = ?', [staff.id]);
         if (!staff.password_hash.startsWith('scrypt$')) await repository.run('UPDATE staff SET password_hash = ? WHERE id = ?', [hashPassword(password), staff.id]);
@@ -3987,6 +4051,21 @@ async function handleApi(request, response, url) {
         return json(response, 200, { success: true });
     }
 
+    if (request.method === 'GET' && url.pathname === '/api/department-performance') {
+        const period = url.searchParams.get('period') || 'all';
+        const range = dashboardPeriodRange(period);
+        if (!range) return json(response, 400, { error: 'Period must be all, today, week, or month.' });
+        const departmentValue = url.searchParams.get('department');
+        const department = departmentValue === null || !departmentValue.trim() ? null : departmentValue.trim();
+        try {
+            const performance = getDepartmentPerformance(database, accessibleLeadIds(user), period, range, department, now());
+            return json(response, 200, performance);
+        } catch (error) {
+            if (error instanceof InvalidDepartmentFilterError) return json(response, 400, { error: error.message });
+            throw error;
+        }
+    }
+
     if (request.method === 'GET' && url.pathname === '/api/dashboard') {
         const ids = accessibleLeadIds(user);
         const placeholders = ids.length ? ids.map(() => '?').join(',') : "''";
@@ -4553,11 +4632,16 @@ async function handleApi(request, response, url) {
             hotDeals: query(`SELECT l.id AS lead_id, l.lead_number, l.customer_name, l.mobile_number, l.assigned_to, COALESCE(st.name, 'Unassigned') AS assigned_employee, l.lead_score, l.lead_category, l.priority, l.stage, l.created_at, l.updated_at, COALESCE(o.estimated_value, 0) AS estimated_value, (SELECT MIN(f.due_at) FROM follow_ups f WHERE f.lead_id = l.id AND f.status IN ('Pending', 'Scheduled', 'Overdue') AND f.task_status NOT IN ('COMPLETED', 'CANCELLED') AND datetime(f.due_at) >= datetime('now')) AS next_follow_up FROM leads l LEFT JOIN staff st ON st.id = l.assigned_to LEFT JOIN opportunities o ON o.lead_id = l.id WHERE l.id IN (${placeholders}) AND COALESCE(l.lead_score, 0) BETWEEN 70 AND 100 AND l.status = 'Active' AND date(l.created_at) BETWEEN ? AND ? ORDER BY l.lead_score DESC, COALESCE(o.estimated_value, 0) DESC LIMIT 25`, [...ids, range.startDate, range.endDate]),
             scheduledSurveys: dashboardSurveys,
             pendingProposals: query(`SELECT p.id AS proposal_id, p.proposal_number, p.lead_id, p.customer_name, p.system_capacity, p.final_amount, p.created_at, p.status, l.lead_number FROM proposal_records p JOIN leads l ON l.id = p.lead_id WHERE p.lead_id IN (${placeholders}) AND lower(p.status) NOT IN ('accepted', 'rejected', 'expired', 'closed', 'won') AND date(p.created_at) BETWEEN ? AND ? ORDER BY datetime(p.created_at) DESC LIMIT 25`, [...ids, range.startDate, range.endDate]),
-            futureInterested: query(`SELECT l.id AS lead_id, l.lead_number, l.customer_name, l.mobile_number, l.priority, l.stage, l.created_at, COALESCE(st.name, 'Unassigned') AS assigned_employee, MIN(f.due_at) AS next_follow_up FROM leads l JOIN follow_ups f ON f.lead_id = l.id LEFT JOIN staff st ON st.id = l.assigned_to WHERE l.id IN (${placeholders}) AND l.status = 'Active' AND l.stage = 'Nurturing' AND f.status IN ('Pending', 'Scheduled', 'Overdue') AND date(f.due_at) > ? AND date(l.created_at) BETWEEN ? AND ? GROUP BY l.id ORDER BY datetime(next_follow_up)`, [...ids, today, range.startDate, range.endDate])
+            futureInterested: query(`SELECT l.id AS lead_id, l.lead_number, l.customer_name, l.mobile_number, l.priority, l.stage, l.created_at, COALESCE(st.name, 'Unassigned') AS assigned_employee, MIN(f.due_at) AS next_follow_up FROM leads l JOIN follow_ups f ON f.lead_id = l.id LEFT JOIN staff st ON st.id = l.assigned_to WHERE l.id IN (${placeholders}) AND l.status = 'Active' AND l.stage = 'Nurturing' AND f.status IN ('Pending', 'Scheduled', 'Overdue') AND date(f.due_at) > ? AND date(l.created_at) BETWEEN ? AND ? GROUP BY l.id ORDER BY datetime(next_follow_up)`, [...ids, today, range.startDate, range.endDate]),
+            recentActivities: query(`SELECT a.id, a.lead_id, l.lead_number, l.customer_name, a.activity_type, a.title, a.created_at, s.name AS user_name FROM lead_activities a JOIN leads l ON l.id = a.lead_id LEFT JOIN staff s ON s.id = a.user_id WHERE l.id IN (${placeholders}) AND date(a.created_at) BETWEEN ? AND ? ORDER BY datetime(a.created_at) DESC LIMIT 8`, [...ids, range.startDate, range.endDate])
         };
         for (const [groupName, items] of Object.entries(groups)) {
             if (Array.isArray(items)) groups[groupName] = items.map(publicLeadNumberFields);
         }
+        groups.recentActivities = groups.recentActivities.map((activity) => ({
+            ...activity,
+            title: publicLeadNumberText(activity.title)
+        }));
         return json(response, 200, { groups, period, startDate: range.startDate, endDate: range.endDate, generatedAt: now() });
     }
 
@@ -5200,14 +5284,6 @@ async function handleApi(request, response, url) {
         const leadNumber = String(publicLeadNumber(proposal.lead_number)).replace(/[^A-Za-z0-9-]/g, '_');
         const filename = `Proposal_${leadNumber}_${proposal.proposal_number}.pdf`;
         const existingFile = database.prepare("SELECT id, storage_path AS storagePath FROM lead_documents WHERE proposal_record_id = ? AND status = 'UPLOADED'").get(proposal.id);
-        const existingPath = existingFile?.storagePath ? path.join(FILE_STORAGE_ROOT, path.basename(existingFile.storagePath)) : '';
-        if (existingFile && existingPath && fs.existsSync(existingPath)) {
-            const storedBuffer = fs.readFileSync(existingPath);
-            if (storedBuffer.length > 100 && storedBuffer.subarray(0, 4).toString() === '%PDF' && storedBuffer.subarray(-16).includes(Buffer.from('%%EOF'))) {
-                return sendProposalPdf(response, storedBuffer, filename, existingFile.id);
-            }
-        }
-
         let pricing = {};
         try { pricing = JSON.parse(proposal.pricing_json || '{}'); } catch (error) { pricing = {}; }
         let leadDetails = {};
@@ -5245,6 +5321,7 @@ async function handleApi(request, response, url) {
                     gstAmount: proposal.gst
                 },
                 batteryCapacity: proposal.battery_capacity, city: pricing.city || leadDetails.city,
+                projectDetails: pricing.projectDetails || {},
                 componentConfiguration: Array.isArray(pricing.componentConfiguration) ? pricing.componentConfiguration : []
             });
             const buffer = Buffer.from(pdfBase64, 'base64');
@@ -5303,6 +5380,7 @@ async function handleApi(request, response, url) {
             omDuration: savedPricing.omDuration,
             discomWork: savedPricing.discomWork,
             addons: Array.isArray(savedPricing.addons) ? savedPricing.addons : [],
+            projectDetails: savedPricing.projectDetails || {},
             city: savedPricing.city || leadDetails.city,
             inverterPhase: savedPricing.inverterPhase,
             pricing: {
@@ -5344,6 +5422,7 @@ async function handleApi(request, response, url) {
         const copy = { ...originalView, proposalDate: timestamp.slice(0, 10), pricingType, paymentSchedule: originalView.paymentSchedule.length ? originalView.paymentSchedule : undefined, status: 'Draft' };
         const data = buildProposalPayload(copy, lead, copy);
         if (data.subsidyEligibilityError) return json(response, 422, { error: data.subsidyEligibilityError });
+        if (data.projectDetailsError) return json(response, 422, { error: `${data.projectDetailsError[0]} must be ${data.projectDetailsError[2]} characters or fewer.` });
         if (data.paymentScheduleError) return json(response, 422, { error: data.paymentScheduleError });
         if (data.componentConfigurationError) return json(response, 422, { error: data.componentConfigurationError });
         if (data.projectMetricsError) return json(response, 422, { error: data.projectMetricsError });
@@ -5373,6 +5452,7 @@ async function handleApi(request, response, url) {
         if (!lead || !canAccess(user, lead) || (!isAdminUser(user) && existing.created_by !== user.id && existing.status !== 'Draft')) return json(response, 403, { error: 'You do not have permission to edit this proposal.' });
         const data = buildProposalPayload(body, lead, proposalView(existing));
         if (data.subsidyEligibilityError) return json(response, 422, { error: data.subsidyEligibilityError });
+        if (data.projectDetailsError) return json(response, 422, { error: `${data.projectDetailsError[0]} must be ${data.projectDetailsError[2]} characters or fewer.` });
         if (data.paymentScheduleError) return json(response, 422, { error: data.paymentScheduleError });
         if (data.componentConfigurationError) return json(response, 422, { error: data.componentConfigurationError });
         if (data.projectMetricsError) return json(response, 422, { error: data.projectMetricsError });
@@ -5397,6 +5477,7 @@ async function handleApi(request, response, url) {
             };
         }
         if (!data.pricing) return json(response, 422, { error: 'No configured pricing is available for this system capacity or GST rate.' });
+        data.pricing.projectDetails = data.projectDetails;
         if (!Number.isInteger(data.validityDays) || data.validityDays < 1 || data.validityDays > 365) return json(response, 422, { error: 'Proposal validity must be between 1 and 365 days.' });
         const status = ['Draft', 'Sent', 'Viewed', 'Accepted', 'Rejected', 'Expired'].includes(body.status) ? body.status : existing.status;
         const timestamp = now();
@@ -5410,8 +5491,9 @@ async function handleApi(request, response, url) {
         const lead = database.prepare('SELECT * FROM leads WHERE id = ? LIMIT 1').get(leadId);
         if (!lead) return json(response, 404, { error: 'Selected lead was not found.' });
         if (!canAccess(user, lead)) return json(response, 403, { error: 'You do not have permission to create a proposal for this lead.' });
-        const data = buildProposalPayload({ ...body, customerName: lead.customer_name, contactNumber: lead.mobile_number, email: lead.email || '' }, lead);
+        const data = buildProposalPayload(body, lead);
         if (data.subsidyEligibilityError) return json(response, 422, { error: data.subsidyEligibilityError });
+        if (data.projectDetailsError) return json(response, 422, { error: `${data.projectDetailsError[0]} must be ${data.projectDetailsError[2]} characters or fewer.` });
         if (data.paymentScheduleError) return json(response, 422, { error: data.paymentScheduleError });
         if (data.componentConfigurationError) return json(response, 422, { error: data.componentConfigurationError });
         if (data.projectMetricsError) return json(response, 422, { error: data.projectMetricsError });

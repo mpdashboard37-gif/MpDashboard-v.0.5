@@ -549,9 +549,9 @@
             margin-bottom: 14px;
             overflow: hidden;
             border: 1px solid #e5e9f0;
-            border-radius: 10px;
+            border-radius: 14px;
             background: #fff;
-            box-shadow: 0 3px 10px rgba(42, 54, 99, .025);
+            box-shadow: 0 4px 16px rgba(24, 45, 78, .045);
         }
 
         .dashboard-card+.dashboard-card {
@@ -562,8 +562,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            min-height: 48px;
-            padding: 0 15px;
+            min-height: 56px;
+            gap: 12px;
+            padding: 0 18px;
             border-bottom: 1px solid #edf0f4;
         }
 
@@ -1438,11 +1439,13 @@
         .crm-sidebar>div:last-child>a {
             min-height: 40px;
             border-radius: 10px;
+            color: #53647b;
             font-size: 12px;
+            font-weight: 600;
         }
 
         .crm-sidebar .dashboard-sidebar-link {
-            color: #1d5ed1 !important;
+            color: #174ea6 !important;
             background: #eaf2ff !important;
             box-shadow: none;
         }
@@ -1461,9 +1464,9 @@
 
         .dashboard-inner {
             width: 100%;
-            max-width: 1560px;
-            margin: 0 auto;
-            padding: 28px 32px 40px;
+            max-width: none;
+            margin: 0;
+            padding: 24px clamp(18px, 2.4vw, 36px) 40px;
         }
 
         .dashboard-heading {
@@ -1597,7 +1600,7 @@
         .chart-card .card-heading h2,
         .dashboard-card>.card-heading h2 {
             color: #263650;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 700;
         }
 
@@ -1775,17 +1778,18 @@
         }
 
         .dashboard-card th {
-            padding: 12px 14px;
-            color: #8190a4;
-            background: #fbfcfe;
-            font-size: 9px;
-            letter-spacing: .07em;
+            padding: 13px 15px;
+            color: #66758b;
+            background: #f8fafc;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .055em;
         }
 
         .dashboard-card td {
-            padding: 12px 14px;
-            color: #52627a;
-            font-size: 11px;
+            padding: 13px 15px;
+            color: #46566d;
+            font-size: 12px;
         }
 
         .dashboard-card td:first-child {
@@ -1797,6 +1801,112 @@
             color: #8390a3;
             font-size: 12px;
             font-weight: 500;
+            text-align: center;
+        }
+
+        .dashboard-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex: 0 0 auto;
+        }
+
+        .overdue-count {
+            padding: 4px 8px;
+            border: 1px solid #fecaca;
+            border-radius: 999px;
+            background: #fff1f2;
+            color: #b42318;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .dashboard-paired-sections {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-paired-sections .dashboard-card {
+            min-width: 0;
+            margin: 0;
+        }
+
+        .dashboard-activity-list {
+            display: grid;
+            padding: 4px 16px;
+        }
+
+        .dashboard-activity-row {
+            display: grid;
+            grid-template-columns: 36px minmax(0, 1fr);
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf1f6;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .dashboard-activity-row:last-child {
+            border-bottom: 0;
+        }
+
+        .dashboard-activity-row:hover .dashboard-activity-title {
+            color: #1d4ed8;
+        }
+
+        .dashboard-activity-icon {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 11px;
+            background: #edf4ff;
+            color: #2563eb;
+            font-size: 18px;
+        }
+
+        .dashboard-activity-copy {
+            display: grid;
+            min-width: 0;
+            gap: 4px;
+        }
+
+        .dashboard-activity-title {
+            overflow: hidden;
+            color: #25364f;
+            font-size: 12px;
+            font-weight: 650;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dashboard-activity-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            color: #738198;
+            font-size: 10px;
+        }
+
+        .dashboard-activity-meta span,
+        .dashboard-activity-meta time {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dashboard-activity-empty {
+            display: grid;
+            min-height: 120px;
+            place-items: center;
+            color: #7b899d;
+            font-size: 12px;
             text-align: center;
         }
 
@@ -1836,6 +1946,10 @@
 
             .kpi-card {
                 padding: 14px;
+            }
+
+            .dashboard-paired-sections {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
@@ -1934,6 +2048,11 @@
                 padding: 20px 14px 28px;
             }
 
+            .dashboard-paired-sections {
+                gap: 12px;
+                margin-bottom: 12px;
+            }
+
             .dashboard-heading {
                 align-items: flex-start;
                 flex-direction: column;
@@ -1993,14 +2112,11 @@
         .reports-panel {
             margin: 18px 0 24px;
             overflow: hidden;
-            border: 1px solid rgba(164, 151, 255, .3);
-            border-radius: 22px;
-            background:
-                radial-gradient(ellipse at 12% 0%, rgba(107, 76, 255, .17), transparent 42%),
-                linear-gradient(145deg, rgba(20, 29, 66, .97), rgba(10, 17, 42, .98));
-            box-shadow: 0 24px 60px rgba(9, 14, 38, .28), inset 0 1px rgba(255, 255, 255, .06);
-            color: #f5f4ff;
-            backdrop-filter: blur(18px);
+            border: 1px solid #e1e8f0;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 4px 18px rgba(24, 45, 78, .045);
+            color: #17233c;
         }
 
         .reports-heading {
@@ -2008,12 +2124,12 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 16px;
-            padding: 24px 26px 18px;
+            padding: 20px 24px 16px;
         }
 
         .reports-heading h2 {
             margin: 0;
-            color: #fff;
+            color: #1d2c43;
             font-size: 19px;
             font-weight: 700;
             letter-spacing: -.02em;
@@ -2021,7 +2137,7 @@
 
         .reports-heading p {
             margin: 5px 0 0;
-            color: #a9b0d0;
+            color: #718096;
             font-size: 12px;
         }
 
@@ -2029,10 +2145,10 @@
             flex: 0 0 auto;
             align-self: center;
             padding: 6px 10px;
-            border: 1px solid rgba(186, 178, 255, .2);
+            border: 1px solid #dce8f8;
             border-radius: 999px;
-            background: rgba(255, 255, 255, .045);
-            color: #c9c4ff;
+            background: #f4f8ff;
+            color: #315d9b;
             font-size: 11px;
             font-weight: 600;
         }
@@ -2042,9 +2158,9 @@
             gap: 8px;
             overflow-x: auto;
             padding: 0 26px 16px;
-            border-bottom: 1px solid rgba(174, 180, 226, .13);
+            border-bottom: 1px solid #e9eef5;
             scrollbar-width: thin;
-            scrollbar-color: rgba(169, 155, 255, .45) transparent;
+            scrollbar-color: #b7c8df transparent;
         }
 
         .report-tab {
@@ -2055,10 +2171,10 @@
             gap: 8px;
             min-height: 42px;
             padding: 0 15px;
-            border: 1px solid rgba(176, 184, 232, .15);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, .035);
-            color: #b7bfdc;
+            border: 1px solid #e4eaf2;
+            border-radius: 10px;
+            background: #fff;
+            color: #5e6c81;
             font: inherit;
             font-size: 12px;
             font-weight: 600;
@@ -2073,26 +2189,26 @@
 
         .report-tab:hover {
             transform: translateY(-1px);
-            border-color: rgba(184, 162, 255, .5);
-            background: rgba(130, 105, 255, .1);
-            color: #fff;
+            border-color: #bfd2f3;
+            background: #f6f9ff;
+            color: #1d4ed8;
         }
 
         .report-tab[aria-selected="true"] {
-            border-color: rgba(172, 142, 255, .82);
-            background: linear-gradient(135deg, rgba(126, 91, 255, .32), rgba(90, 68, 210, .2));
-            color: #fff;
-            box-shadow: 0 0 0 1px rgba(165, 133, 255, .18), 0 0 22px rgba(128, 93, 255, .28), inset 0 1px rgba(255, 255, 255, .12);
+            border-color: #93b4ee;
+            background: #eaf2ff;
+            color: #174ea6;
+            box-shadow: inset 0 1px rgba(255, 255, 255, .8);
         }
 
         .report-tab[aria-selected="true"]:focus {
-            border-color: rgba(172, 142, 255, .82) !important;
-            box-shadow: 0 0 0 1px rgba(165, 133, 255, .18), 0 0 22px rgba(128, 93, 255, .28), inset 0 1px rgba(255, 255, 255, .12) !important;
+            border-color: #93b4ee !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .12) !important;
         }
 
         .report-tab:focus-visible,
         .report-trend-select:focus-visible {
-            outline: 2px solid #bba8ff;
+            outline: 2px solid #3b82f6;
             outline-offset: 3px;
         }
 
@@ -2101,32 +2217,32 @@
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            padding: 22px 26px 10px;
+            padding: 18px 24px 8px;
         }
 
         .report-chart-heading h3 {
             margin: 0;
-            color: #f7f6ff;
+            color: #263650;
             font-size: 15px;
             font-weight: 650;
         }
 
         .report-chart-heading p {
             margin: 4px 0 0;
-            color: #929bbd;
+            color: #75839a;
             font-size: 11px;
         }
 
         .report-summary {
             flex: 0 0 auto;
-            color: #d3cbff;
+            color: #315d9b;
             font-size: 12px;
             font-weight: 700;
         }
 
         .report-chart-body {
-            min-height: 330px;
-            padding: 10px 24px 24px;
+            min-height: 250px;
+            padding: 12px 20px 20px;
             animation: report-fade-in .24s ease both;
         }
 
@@ -2145,67 +2261,127 @@
         .report-chart-svg {
             display: block;
             width: 100%;
-            height: auto;
+            max-width: 1000px;
+            height: 280px;
+            margin: 0 auto;
             overflow: visible;
         }
 
+        .report-chart-pair {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: stretch;
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .report-chart-pair {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .report-chart-card {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid #e4eaf2;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .report-chart-card.is-selected {
+            border-color: #9ab9eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, .08);
+        }
+
+        .report-chart-card-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 48px;
+            padding: 10px 14px;
+            border-bottom: 1px solid #edf1f6;
+        }
+
+        .report-chart-card-heading h4 {
+            color: #273951;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .report-chart-card-heading span {
+            flex: 0 0 auto;
+            color: #64758c;
+            font-size: 10px;
+            font-weight: 650;
+        }
+
+        .report-chart-card-body {
+            min-width: 0;
+            padding: 8px 12px 12px;
+        }
+
+        .report-chart-card-body .report-chart-svg {
+            height: 240px;
+        }
+
         .report-gridline {
-            stroke: rgba(194, 201, 236, .12);
+            stroke: #e7edf5;
             stroke-width: 1;
             vector-effect: non-scaling-stroke;
         }
 
         .report-axis-label {
-            fill: #8f99bd;
+            fill: #718096;
             font: 11px var(--font-sans);
         }
 
         .report-bar {
-            filter: drop-shadow(0 3px 9px rgba(108, 108, 255, .2));
+            filter: drop-shadow(0 2px 4px rgba(31, 74, 132, .12));
             transition: opacity .2s ease, filter .2s ease;
         }
 
         .report-bar:hover {
-            filter: drop-shadow(0 0 10px rgba(166, 140, 255, .6));
+            filter: drop-shadow(0 2px 6px rgba(37, 99, 235, .18));
             opacity: .84;
         }
 
         .report-bar-value {
-            fill: #f8f7ff;
+            fill: #23344e;
             font: 700 12px var(--font-sans);
         }
 
         .report-bar-label {
-            fill: #aab3d2;
+            fill: #52627a;
             font: 11px var(--font-sans);
         }
 
         .report-donut-layout {
             display: grid;
-            grid-template-columns: minmax(190px, .75fr) minmax(0, 1fr);
+            grid-template-columns: minmax(140px, .75fr) minmax(0, 1fr);
             align-items: center;
-            gap: 30px;
-            min-height: 280px;
+            gap: 16px;
+            min-height: 230px;
         }
 
         .report-donut {
             position: relative;
             display: grid;
             place-items: center;
-            width: min(100%, 220px);
+            width: min(100%, 190px);
             aspect-ratio: 1;
             margin: 0 auto;
-            border: 1px solid rgba(255, 255, 255, .12);
+            border: 1px solid #e7edf5;
             border-radius: 50%;
-            box-shadow: 0 0 34px rgba(103, 90, 255, .14);
+            box-shadow: 0 4px 12px rgba(24, 45, 78, .05);
         }
 
         .report-donut::after {
             position: absolute;
             inset: 20%;
-            border: 1px solid rgba(197, 197, 255, .12);
+            border: 1px solid #e7edf5;
             border-radius: 50%;
-            background: #101735;
+            background: #fff;
             content: "";
         }
 
@@ -2217,19 +2393,19 @@
         }
 
         .report-donut-center strong {
-            color: #fff;
-            font-size: 26px;
+            color: #23344e;
+            font-size: 24px;
             line-height: 1.1;
         }
 
         .report-donut-center span {
-            color: #a3adce;
+            color: #7b899d;
             font-size: 11px;
         }
 
         .report-legend {
             display: grid;
-            gap: 12px;
+            gap: 8px;
             min-width: 0;
         }
 
@@ -2239,18 +2415,18 @@
             justify-content: space-between;
             gap: 12px;
             min-width: 0;
-            padding: 10px 12px;
-            border: 1px solid rgba(177, 185, 231, .1);
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .035);
-            color: #c1c9e2;
-            font-size: 12px;
-            transition: background .2s ease, border-color .2s ease;
+            padding: 8px 10px;
+            border: 1px solid #e8edf4;
+            border-radius: 9px;
+            background: #f8fafc;
+            color: #52627a;
+            font-size: 11px;
+            transition: background .16s ease, border-color .16s ease;
         }
 
         .report-legend-row:hover {
-            border-color: rgba(176, 155, 255, .3);
-            background: rgba(128, 105, 255, .08);
+            border-color: #c9d9f0;
+            background: #f3f7fd;
         }
 
         .report-legend-label {
@@ -2265,12 +2441,12 @@
             height: 9px;
             flex: 0 0 9px;
             border-radius: 50%;
-            box-shadow: 0 0 10px currentColor;
+            box-shadow: none;
         }
 
         .report-legend-value {
             flex: 0 0 auto;
-            color: #f3f1ff;
+            color: #293a55;
             font-size: 11px;
             font-weight: 650;
             white-space: nowrap;
@@ -2299,29 +2475,25 @@
             max-width: 100%;
             min-height: 78px;
             padding: 12px clamp(14px, 3vw, 34px);
-            border: 1px solid color-mix(in srgb, var(--funnel-color) 76%, white);
-            border-radius: 16px;
-            background:
-                linear-gradient(112deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .025) 46%, rgba(255, 255, 255, .09)),
-                linear-gradient(100deg, color-mix(in srgb, var(--funnel-color) 38%, #111936), color-mix(in srgb, var(--funnel-color) 17%, #171d3d) 58%, color-mix(in srgb, var(--funnel-color) 30%, #111936));
-            box-shadow: inset 0 1px rgba(255, 255, 255, .2), inset 0 -12px 24px rgba(5, 10, 29, .16), 0 8px 22px rgba(3, 7, 24, .24), 0 0 24px var(--funnel-glow);
-            clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
-            color: #f7f6ff;
+            border: 1px solid color-mix(in srgb, var(--funnel-color) 28%, #dce5f1);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--funnel-color) 6%, #fff);
+            box-shadow: 0 2px 8px rgba(24, 45, 78, .05);
+            color: #263650;
             transform: translateY(0) scale(1);
-            transition: filter .24s ease, transform .24s ease, box-shadow .24s ease;
+            transition: border-color .16s ease, background-color .16s ease;
         }
 
         .report-funnel-stage:hover {
-            filter: brightness(1.12) saturate(1.12);
-            transform: translateY(-3px) scale(1.008);
-            box-shadow: inset 0 1px rgba(255, 255, 255, .25), inset 0 -12px 24px rgba(5, 10, 29, .12), 0 12px 28px rgba(3, 7, 24, .3), 0 0 30px var(--funnel-glow);
+            border-color: color-mix(in srgb, var(--funnel-color) 52%, #dce5f1);
+            background: color-mix(in srgb, var(--funnel-color) 10%, #fff);
         }
 
         .report-funnel-icon {
             flex: 0 0 auto;
             color: var(--funnel-color);
             font-size: 29px;
-            filter: drop-shadow(0 0 7px var(--funnel-glow));
+            filter: none;
         }
 
         .report-funnel-name {
@@ -2339,7 +2511,7 @@
             align-items: center;
             flex: 0 0 auto;
             gap: 12px;
-            color: #edf0ff;
+            color: #273951;
             font-size: 14px;
             font-weight: 700;
             white-space: nowrap;
@@ -2348,18 +2520,18 @@
         .report-funnel-badge {
             min-width: 48px;
             padding: 7px 12px;
-            border: 1px solid rgba(255, 255, 255, .36);
+            border: 1px solid #dfe7f1;
             border-radius: 999px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, .23), rgba(255, 255, 255, .08));
-            box-shadow: inset 0 1px rgba(255, 255, 255, .22), 0 3px 12px rgba(4, 8, 24, .22), 0 0 15px var(--funnel-glow);
-            color: #fff;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(24, 45, 78, .06);
+            color: #263650;
             font-size: 14px;
             text-align: center;
         }
 
         .report-funnel-percent {
             min-width: 54px;
-            color: #f4f4ff;
+            color: #64748b;
             font-size: 13px;
             font-weight: 700;
             text-align: right;
@@ -2369,8 +2541,7 @@
             display: block;
             width: 2px;
             height: 18px;
-            background: linear-gradient(180deg, var(--funnel-color), rgba(174, 185, 231, .38));
-            box-shadow: 0 0 10px var(--funnel-glow);
+            background: linear-gradient(180deg, var(--funnel-color), #cbd5e1);
         }
 
         .report-trend-toolbar {
@@ -2382,17 +2553,19 @@
         .report-trend-select {
             min-height: 34px;
             padding: 0 30px 0 10px;
-            border: 1px solid rgba(186, 178, 255, .25);
+            border: 1px solid #d8e1ed;
             border-radius: 9px;
-            background: #171f43;
-            color: #e4e0ff;
+            background: #fff;
+            color: #34445c;
             font: inherit;
             font-size: 11px;
         }
 
         .report-trend-svg {
             width: 100%;
-            height: auto;
+            max-width: 1000px;
+            height: 280px;
+            margin: 0 auto;
             overflow: visible;
         }
 
@@ -2402,17 +2575,17 @@
 
         .report-trend-line {
             fill: none;
-            stroke: #aa8cff;
+            stroke: #2563eb;
             stroke-width: 3;
             stroke-linecap: round;
             stroke-linejoin: round;
             vector-effect: non-scaling-stroke;
-            filter: drop-shadow(0 0 7px rgba(163, 130, 255, .5));
+            filter: drop-shadow(0 2px 4px rgba(37, 99, 235, .2));
         }
 
         .report-trend-point {
-            fill: #161d40;
-            stroke: #c8afff;
+            fill: #fff;
+            stroke: #2563eb;
             stroke-width: 2.5;
             vector-effect: non-scaling-stroke;
             transition: r .15s ease;
@@ -2425,11 +2598,11 @@
         .report-empty {
             display: grid;
             place-items: center;
-            min-height: 275px;
+            min-height: 220px;
             padding: 24px;
-            border: 1px dashed rgba(177, 185, 231, .22);
-            border-radius: 15px;
-            color: #aab3d2;
+            border: 1px dashed #dbe3ee;
+            border-radius: 12px;
+            color: #718096;
             font-size: 13px;
             text-align: center;
         }
@@ -2456,7 +2629,7 @@
             }
 
             .report-chart-body {
-                min-height: 300px;
+                min-height: 0;
                 padding: 10px 16px 18px;
             }
 
@@ -2496,7 +2669,7 @@
             }
 
             .report-chart-body {
-                min-height: 275px;
+                min-height: 0;
             }
 
             .report-donut-layout {
@@ -2596,19 +2769,19 @@
         }
 
         .dashboard-overview {
-            margin-bottom: 18px;
-            padding: 26px;
+            margin-bottom: 20px;
+            padding: 24px;
             overflow: hidden;
-            border: 1px solid rgba(152, 194, 245, .2);
-            border-radius: 18px;
-            background: radial-gradient(90% 130% at 100% 0%, rgba(52, 119, 212, .24), transparent 58%), linear-gradient(118deg, #071b36 0%, #0b2d53 55%, #092342 100%);
-            box-shadow: 0 18px 42px rgba(8, 24, 51, .16), inset 0 1px 0 rgba(255, 255, 255, .07);
-            color: #f7fbff;
+            border: 1px solid #e1e8f0;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 4px 18px rgba(24, 45, 78, .045);
+            color: #17233c;
         }
 
         .dashboard-overview .dashboard-heading {
             align-items: center;
-            margin-bottom: 22px;
+            margin-bottom: 18px;
         }
 
         .dashboard-welcome-line {
@@ -2619,7 +2792,7 @@
         }
 
         .dashboard-overview .dashboard-heading h1 {
-            color: #f7fbff;
+            color: #1d2c43;
             font-size: 24px;
             font-weight: 750;
             line-height: 1.25;
@@ -2627,7 +2800,7 @@
 
         .dashboard-overview .dashboard-heading p {
             margin-top: 7px;
-            color: rgba(218, 232, 250, .76);
+            color: #718096;
             font-size: 13px;
         }
 
@@ -2635,10 +2808,10 @@
         .dashboard-overview .dashboard-current-date {
             min-height: 0;
             padding: 6px 10px;
-            border: 1px solid rgba(192, 218, 249, .2);
+            border: 1px solid #dce8f8;
             border-radius: 999px;
-            color: #dcecff;
-            background: rgba(255, 255, 255, .08);
+            color: #315d9b;
+            background: #f4f8ff;
             font-size: 11px;
             font-weight: 600;
             line-height: 1.4;
@@ -2658,24 +2831,24 @@
             justify-content: center;
             gap: 8px;
             padding: 8px 12px;
-            border: 1px solid rgba(192, 218, 249, .24);
+            border: 1px solid #d8e1ed;
             border-radius: 9px;
-            color: #eff7ff;
-            background: rgba(255, 255, 255, .09);
+            color: #42536b;
+            background: #fff;
             font-size: 12px;
             font-weight: 650;
             transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
         }
 
         .dashboard-overview .refresh-button:hover:not(:disabled) {
-            border-color: rgba(207, 228, 252, .44);
-            background: rgba(255, 255, 255, .15);
+            border-color: #b7ccef;
+            background: #f6f9ff;
             transform: translateY(-1px);
         }
 
         .dashboard-overview .refresh-button:focus-visible,
         .dashboard-overview .kpi-card:focus-visible {
-            outline: 2px solid #b8d8ff;
+            outline: 2px solid #3b82f6;
             outline-offset: 3px;
         }
 
@@ -2691,45 +2864,46 @@
         }
 
         .dashboard-overview .kpi-card {
-            min-height: 112px;
+            min-height: 104px;
             gap: 14px;
-            padding: 17px;
-            border: 1px solid rgba(174, 207, 245, .2);
+            padding: 16px;
+            border: 1px solid #e4eaf2;
+            border-left-width: 1px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, .075);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 8px 18px rgba(1, 13, 30, .1);
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(24, 45, 78, .035);
             transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease;
         }
 
         .dashboard-overview .kpi-card:hover,
         .dashboard-overview .kpi-card:focus-visible {
-            border-color: rgba(194, 221, 252, .44);
-            background: rgba(255, 255, 255, .11);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 12px 24px rgba(1, 13, 30, .16);
-            transform: translateY(-2px);
+            border-color: #b7ccef;
+            background: #fbfdff;
+            box-shadow: 0 6px 16px rgba(24, 45, 78, .08);
+            transform: translateY(-1px);
         }
 
         .dashboard-overview .kpi-icon {
             width: 40px;
             height: 40px;
             flex-basis: 40px;
-            border: 1px solid rgba(185, 216, 250, .13);
+            border: 1px solid #dbe8f8;
             border-radius: 11px;
-            color: #c9e2ff;
-            background: rgba(130, 180, 236, .13);
+            color: #2563eb;
+            background: #edf4ff;
             font-size: 20px;
         }
 
         .dashboard-overview .kpi-card p {
             margin-bottom: 5px;
-            color: rgba(209, 228, 250, .72);
+            color: #718096;
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 0;
         }
 
         .dashboard-overview .kpi-card strong {
-            color: #fff;
+            color: #172b45;
             font-size: 25px;
             font-weight: 750;
             line-height: 1.15;
@@ -2737,7 +2911,7 @@
 
         .dashboard-overview .kpi-card small {
             margin-top: 6px;
-            color: rgba(204, 222, 243, .7);
+            color: #7b899d;
             font-size: 11px;
         }
 
@@ -2845,6 +3019,11 @@
                 <span>Overview</span>
             </a>
             <a class="flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg mx-2"
+                href="department-performance.html">
+                <span class="material-symbols-outlined">monitoring</span>
+                <span>Department Performance</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg mx-2"
                 href="lead-management.html">
                 <span class="material-symbols-outlined">group</span>
                 <span>Leads</span>
@@ -2950,7 +3129,7 @@
                 </button>
             </div>
             <div class="flex items-center gap-4">
-                <div class="flex items-center bg-surface-container rounded-lg p-1"
+                <div class="period-switcher flex items-center bg-surface-container rounded-lg p-1"
                     aria-label="Select dashboard time period">
                     <button id="periodAll" data-period="all" type="button" aria-pressed="true"
                         class="px-3 py-1.5 text-label-md rounded border border-transparent text-on-surface-variant">All
@@ -3029,7 +3208,7 @@
                             aria-label="Open active opportunities"><span
                                 class="material-symbols-outlined kpi-icon">currency_rupee</span>
                             <div>
-                                <p>Active Pipeline</p><strong
+                                <p>Active Pipeline Value</p><strong
                                     id="newDashboardPipelineValue">Loading...</strong><small>Open opportunity
                                     value</small>
                             </div>
@@ -3095,9 +3274,12 @@
                 <section class="dashboard-card">
                     <div class="card-heading">
                         <h2><span class="material-symbols-outlined followup-icon">event</span><span
-                                id="dashboardFollowUpHeading">Today's Follow-ups</span> <span id="todaysFollowUpsCount"
-                                class="badge-count">0</span></h2><a href="task-list.html">View
-                            All</a>
+                                id="dashboardFollowUpHeading">Today's Follow-ups</span></h2>
+                        <div class="dashboard-card-actions">
+                            <span id="todaysFollowUpsCount" class="badge-count">0</span>
+                            <span id="overdueFollowUpsCount" class="overdue-count hidden">0 overdue</span>
+                            <a href="task-list.html">View All</a>
+                        </div>
                     </div>
                     <div class="table-scroll">
                         <table>
@@ -3119,50 +3301,53 @@
                         </table>
                     </div>
                 </section>
-                <section class="dashboard-card">
-                    <div class="card-heading">
-                        <h2><span class="material-symbols-outlined new-lead-icon">person_add</span>New Leads</h2><a
-                            href="lead-management.html?stage=New%20Lead">View All</a>
-                    </div>
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Opp No.</th>
-                                    <th>Customer</th>
-                                    <th>Source</th>
-                                    <th>Added On</th>
-                                    <th>Status</th>
-                                    <th>Owner</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="newNewLeadsBody"></tbody>
-                        </table>
-                    </div>
-                </section>
-                <section class="dashboard-card">
-                    <div class="card-heading">
-                        <h2><span class="material-symbols-outlined hot-lead-icon">local_fire_department</span>Hot Leads
-                        </h2><a href="lead-management.html?module=hot-deals">View All</a>
-                    </div>
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Opp No.</th>
-                                    <th>Customer</th>
-                                    <th>Priority</th>
-                                    <th>Stage</th>
-                                    <th>Next Follow-up</th>
-                                    <th>Owner</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="newHotLeadsBody"></tbody>
-                        </table>
-                    </div>
-                </section>
+                <div class="dashboard-paired-sections" role="group" aria-label="Lead lists">
+                    <section class="dashboard-card">
+                        <div class="card-heading">
+                            <h2><span class="material-symbols-outlined new-lead-icon">person_add</span>New Leads</h2>
+                            <a href="lead-management.html?stage=New%20Lead">View All</a>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Opp No.</th>
+                                        <th>Customer</th>
+                                        <th>Source</th>
+                                        <th>Added On</th>
+                                        <th>Status</th>
+                                        <th>Owner</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="newNewLeadsBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="dashboard-card">
+                        <div class="card-heading">
+                            <h2><span class="material-symbols-outlined hot-lead-icon">local_fire_department</span>Hot Leads</h2>
+                            <a href="lead-management.html?module=hot-deals">View All</a>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Opp No.</th>
+                                        <th>Customer</th>
+                                        <th>Lead Score</th>
+                                        <th>Priority</th>
+                                        <th>Stage</th>
+                                        <th>Next Follow-up</th>
+                                        <th>Owner</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="newHotLeadsBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
                 <section class="dashboard-card">
                     <div class="card-heading">
                         <h2><span class="material-symbols-outlined survey-icon">event_note</span>Site Survey Schedules
@@ -3203,29 +3388,38 @@
                         </table>
                     </div>
                 </section>
-                <section class="dashboard-card">
-                    <div class="card-heading">
-                        <h2><span class="material-symbols-outlined followup-icon">description</span>Pending Proposals
-                        </h2>
-                        <a href="proposal.html?status=pending">View All</a>
-                    </div>
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Proposal</th>
-                                    <th>Customer</th>
-                                    <th>Capacity</th>
-                                    <th>Proposal Amount</th>
-                                    <th>Created</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="newPendingProposalsBody"></tbody>
-                        </table>
-                    </div>
-                </section>
+                <div class="dashboard-paired-sections" role="group" aria-label="Proposals and activity">
+                    <section class="dashboard-card">
+                        <div class="card-heading">
+                            <h2><span class="material-symbols-outlined followup-icon">description</span>Pending Proposals</h2>
+                            <a href="proposal.html?status=pending">View All</a>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Proposal</th>
+                                        <th>Customer</th>
+                                        <th>Capacity</th>
+                                        <th>Proposal Amount</th>
+                                        <th>Created</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="newPendingProposalsBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="dashboard-card dashboard-activity-card">
+                        <div class="card-heading">
+                            <h2><span class="material-symbols-outlined">history</span>Recent Activities</h2>
+                        </div>
+                        <div id="recentActivitiesList" class="dashboard-activity-list" aria-live="polite">
+                            <div class="dashboard-activity-empty">Loading recent activities...</div>
+                        </div>
+                    </section>
+                </div>
                 <section class="dashboard-card">
                     <div class="card-heading">
                         <h2><span class="material-symbols-outlined future-icon">event_available</span>Future Indent
@@ -4018,7 +4212,7 @@
             funnel: { title: 'Leads Funnel', description: 'Lead counts by stage with each stage shown as a share of the selected total.' },
             trend: { title: 'Leads Trend', description: 'Track lead creation over time using the selected date range.' }
         };
-        const reportPalette = ['#7c72ff', '#35d5c1', '#ffb454', '#c17dff', '#ff6f91', '#52a9ff', '#91d86c'];
+        const reportPalette = ['#2563eb', '#0f766e', '#f59e0b', '#7c3aed', '#e76f51', '#0ea5e9', '#64748b'];
         const reportStageGroups = [
             { label: 'New Lead', aliases: ['new', 'new lead'] },
             { label: 'Contacted', aliases: ['contacted', 'working'] },
@@ -4029,16 +4223,16 @@
         ];
         const reportStageLookup = new Map(reportStageGroups.flatMap((stage) => stage.aliases.map((alias) => [alias, stage.label])));
         const reportPriorityGroups = [
-            { label: 'Hot Leads', key: 'hot', color: '#ff6f91' },
-            { label: 'Warm Leads', key: 'warm', color: '#ffb454' },
-            { label: 'Cold Leads', key: 'cold', color: '#35d5c1' }
+            { label: 'Hot Leads', key: 'hot', color: '#dc4c4c' },
+            { label: 'Warm Leads', key: 'warm', color: '#d99418' },
+            { label: 'Cold Leads', key: 'cold', color: '#2563eb' }
         ];
         const reportSourceGroups = [
-            { label: 'Meta Ads', key: 'meta', color: '#8977ff' },
-            { label: 'Website', key: 'website', color: '#35d5c1' },
-            { label: 'Referral', key: 'referral', color: '#ffb454' },
-            { label: 'Telecalling', key: 'telecalling', color: '#ff6f91' },
-            { label: 'Other', key: 'other', color: '#52a9ff' }
+            { label: 'Meta Ads', key: 'meta', color: '#2563eb' },
+            { label: 'Website', key: 'website', color: '#0f766e' },
+            { label: 'Referral', key: 'referral', color: '#d99418' },
+            { label: 'Telecalling', key: 'telecalling', color: '#7c3aed' },
+            { label: 'Other', key: 'other', color: '#64748b' }
         ];
 
         document.querySelectorAll('[data-report-tab]').forEach((tab, index, tabs) => {
@@ -4152,15 +4346,17 @@
                 return;
             }
 
-            if (activeReportTab === 'stage') {
+            if (activeReportTab === 'stage' || activeReportTab === 'sources') {
                 const { stages, total } = getReportStages(reportAnalytics.stageFunnel);
-                document.getElementById('reportChartSummary').textContent = `${total.toLocaleString()} leads`;
-                renderStageBars(chart, stages, total);
-            } else if (activeReportTab === 'sources') {
                 const sources = groupReportSources(reportAnalytics.leadSources);
-                const total = sources.reduce((sum, item) => sum + item.value, 0);
+                const sourcesTotal = sources.reduce((sum, item) => sum + item.value, 0);
+                document.getElementById('reportChartTitle').textContent = 'Pipeline overview';
+                document.getElementById('reportChartDescription').textContent = 'Lead distribution by stage and acquisition source.';
                 document.getElementById('reportChartSummary').textContent = `${total.toLocaleString()} leads`;
-                renderReportDonut(chart, sources, total, 'No lead source data is available for this period.');
+                chart.innerHTML = `<div class="report-chart-pair"><section class="report-chart-card ${activeReportTab === 'stage' ? 'is-selected' : ''}" aria-labelledby="reportStageTitle"><div class="report-chart-card-heading"><h4 id="reportStageTitle">Lead by Stage</h4><span>${total.toLocaleString()} leads</span></div><div id="dashboardStageChart" class="report-chart-card-body"></div></section><section class="report-chart-card ${activeReportTab === 'sources' ? 'is-selected' : ''}" aria-labelledby="reportSourcesTitle"><div class="report-chart-card-heading"><h4 id="reportSourcesTitle">Lead Sources</h4><span>${sourcesTotal.toLocaleString()} leads</span></div><div id="dashboardSourcesChart" class="report-chart-card-body"></div></section></div>`;
+                renderStageBars(document.getElementById('dashboardStageChart'), stages, total);
+                renderReportDonut(document.getElementById('dashboardSourcesChart'), sources, sourcesTotal, 'No lead source data is available for this period.');
+                return;
             } else if (activeReportTab === 'priority') {
                 const priorities = groupReportPriorities(reportAnalytics.leadPriority);
                 const total = priorities.reduce((sum, item) => sum + item.value, 0);
@@ -4237,12 +4433,12 @@
                 return;
             }
             const presentation = {
-                'New Lead': { icon: 'person_add', color: '#52a9ff', glow: 'rgba(82, 169, 255, .24)' },
-                Contacted: { icon: 'phone_in_talk', color: '#35d5c1', glow: 'rgba(53, 213, 193, .22)' },
-                'Site Survey': { icon: 'travel_explore', color: '#b18aff', glow: 'rgba(177, 138, 255, .24)' },
-                Proposal: { icon: 'description', color: '#ff9d59', glow: 'rgba(255, 157, 89, .22)' },
-                Negotiation: { icon: 'handshake', color: '#f2ce55', glow: 'rgba(242, 206, 85, .22)' },
-                Won: { icon: 'check_circle', color: '#55d98a', glow: 'rgba(85, 217, 138, .22)' }
+                'New Lead': { icon: 'person_add', color: '#2563eb', glow: 'rgba(37, 99, 235, .14)' },
+                Contacted: { icon: 'phone_in_talk', color: '#0f766e', glow: 'rgba(15, 118, 110, .12)' },
+                'Site Survey': { icon: 'travel_explore', color: '#7c3aed', glow: 'rgba(124, 58, 237, .12)' },
+                Proposal: { icon: 'description', color: '#d97706', glow: 'rgba(217, 119, 6, .12)' },
+                Negotiation: { icon: 'handshake', color: '#b45309', glow: 'rgba(180, 83, 9, .12)' },
+                Won: { icon: 'check_circle', color: '#15803d', glow: 'rgba(21, 128, 61, .12)' }
             };
             const stageLookup = new Map(reportStageLookup);
             stageLookup.set('qualified', 'Contacted');
@@ -4342,7 +4538,7 @@
             }).join('');
             const dots = points.map((point) => `<circle class="report-trend-point" cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="4"><title>${dashboardEscape(point.item.label)}: ${point.item.value.toLocaleString()} leads</title></circle>`).join('');
             const granularityLabel = reportTrendGranularity[0].toUpperCase() + reportTrendGranularity.slice(1);
-            container.innerHTML = `<div class="report-trend-toolbar"><label class="sr-only" for="reportTrendGranularity">Trend grouping</label><select id="reportTrendGranularity" class="report-trend-select" aria-label="Trend grouping"><option value="daily" ${reportTrendGranularity === 'daily' ? 'selected' : ''}>Daily leads</option><option value="weekly" ${reportTrendGranularity === 'weekly' ? 'selected' : ''}>Weekly leads</option><option value="monthly" ${reportTrendGranularity === 'monthly' ? 'selected' : ''}>Monthly leads</option></select></div><svg class="report-chart-svg report-trend-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${granularityLabel} lead trend, ${total.toLocaleString()} leads in the selected date range"><title>${granularityLabel} lead trend</title><defs><linearGradient id="reportTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#a98cff" stop-opacity=".3"></stop><stop offset="100%" stop-color="#a98cff" stop-opacity="0"></stop></linearGradient></defs>${grid}<path class="report-trend-area" d="${areaPath}"></path><path class="report-trend-line" d="${linePath}"></path>${dots}${labels}</svg>`;
+            container.innerHTML = `<div class="report-trend-toolbar"><label class="sr-only" for="reportTrendGranularity">Trend grouping</label><select id="reportTrendGranularity" class="report-trend-select" aria-label="Trend grouping"><option value="daily" ${reportTrendGranularity === 'daily' ? 'selected' : ''}>Daily leads</option><option value="weekly" ${reportTrendGranularity === 'weekly' ? 'selected' : ''}>Weekly leads</option><option value="monthly" ${reportTrendGranularity === 'monthly' ? 'selected' : ''}>Monthly leads</option></select></div><svg class="report-chart-svg report-trend-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${granularityLabel} lead trend, ${total.toLocaleString()} leads in the selected date range"><title>${granularityLabel} lead trend</title><defs><linearGradient id="reportTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity=".2"></stop><stop offset="100%" stop-color="#2563eb" stop-opacity="0"></stop></linearGradient></defs>${grid}<path class="report-trend-area" d="${areaPath}"></path><path class="report-trend-line" d="${linePath}"></path>${dots}${labels}</svg>`;
             document.getElementById('reportTrendGranularity')?.addEventListener('change', (event) => {
                 reportTrendGranularity = event.target.value;
                 renderActiveReport();
@@ -4357,6 +4553,12 @@
             const visibleFollowUps = [...followUps].sort((left, right) => new Date(left.due_at || 0) - new Date(right.due_at || 0));
             const countBadge = document.getElementById('todaysFollowUpsCount');
             if (countBadge) countBadge.textContent = String(visibleFollowUps.length);
+            const overdueCount = visibleFollowUps.filter((item) => String(item.effective_status || item.status || '').toLowerCase() === 'overdue').length;
+            const overdueBadge = document.getElementById('overdueFollowUpsCount');
+            if (overdueBadge) {
+                overdueBadge.textContent = `${overdueCount} overdue`;
+                overdueBadge.classList.toggle('hidden', overdueCount === 0);
+            }
             document.getElementById('newTodaysFollowUpsBody').innerHTML = visibleFollowUps.length ? visibleFollowUps.map((item) => {
                 const dueDate = item.due_at ? new Date(item.due_at) : null;
                 const dueTimeLabel = dueDate
@@ -4397,7 +4599,19 @@
                 return dashboardRow(proposalUrl, `<td>${dashboardEscape(item.proposal_number)}</td><td>${dashboardEscape(item.customer_name)}</td><td>${dashboardEscape(item.system_capacity)} kW</td><td>₹${Number(item.final_amount || 0).toLocaleString('en-IN')}</td><td>${dashboardEscape(dashboardDate(item.created_at))}</td><td><span class="dashboard-badge">${dashboardEscape(item.status)}</span></td><td>${actions}</td>`, `View proposal ${item.proposal_number}`);
             }).join('') : dashboardEmpty('No pending proposals in the selected period', 7);
             const future = groups.futureInterested || [];
-            document.getElementById('newFutureIndentBody').innerHTML = future.length ? future.slice(0, 5).map((item) => dashboardRow(`lead-details.html?lead=${encodeURIComponent(item.lead_id)}`, `<td>${dashboardText(crmApi.displayLeadNumber(item.lead_number))}</td><td>${dashboardText(item.customer_name)}</td><td>${dashboardText(item.stage)}</td><td>Not available</td><td>${dashboardDate(item.next_follow_up)}</td><td><span class="dashboard-badge ${(String(item.priority || '').toLowerCase())}">${dashboardText(item.priority)}</span></td><td>Unassigned</td><td>Recently added</td><td>${actionIcons(item.lead_id, item.mobile_number)}</td>`, `Open future indent lead ${item.customer_name}`)).join('') : dashboardEmpty('No future indent leads', 9);
+            document.getElementById('newFutureIndentBody').innerHTML = future.length ? future.slice(0, 5).map((item) => dashboardRow(`lead-details.html?lead=${encodeURIComponent(item.lead_id)}`, `<td>${dashboardText(crmApi.displayLeadNumber(item.lead_number))}</td><td>${dashboardText(item.customer_name)}</td><td>${dashboardText(item.stage)}</td><td>Not available</td><td>${dashboardDate(item.next_follow_up)}</td><td><span class="dashboard-badge ${(String(item.priority || '').toLowerCase())}">${dashboardText(item.priority)}</span></td><td>${dashboardText(item.assigned_employee, 'Unassigned')}</td><td>${dashboardDate(item.created_at)}</td><td>${actionIcons(item.lead_id, item.mobile_number)}</td>`, `Open future indent lead ${item.customer_name}`)).join('') : dashboardEmpty('No future indent leads', 9);
+            const activityList = document.getElementById('recentActivitiesList');
+            const recentActivities = Array.isArray(groups.recentActivities) ? groups.recentActivities : [];
+            if (activityList) {
+                activityList.innerHTML = recentActivities.length ? recentActivities.map((activity) => {
+                    const activityTitle = dashboardText(activity.title || activity.activity_type || 'Lead updated');
+                    const activityType = dashboardText(activity.activity_type || 'CRM activity');
+                    const customer = dashboardText(activity.customer_name || crmApi.displayLeadNumber(activity.lead_number));
+                    const actor = dashboardText(activity.user_name || 'CRM user');
+                    const date = dashboardText(dashboardDate(activity.created_at));
+                    return `<a class="dashboard-activity-row" href="lead-details.html?lead=${encodeURIComponent(activity.lead_id)}"><span class="material-symbols-outlined dashboard-activity-icon" aria-hidden="true">history</span><span class="dashboard-activity-copy"><strong class="dashboard-activity-title">${activityTitle}</strong><span class="dashboard-activity-meta"><span>${customer} · ${activityType} by ${actor}</span><time>${date}</time></span></span></a>`;
+                }).join('') : '<div class="dashboard-activity-empty">No recent activities for the selected period.</div>';
+            }
 
             document.querySelectorAll('.dashboard-record-row').forEach((row) => {
                 row.addEventListener('click', (event) => { if (event.target.closest('a, button')) return; window.location.href = row.dataset.href; });
@@ -4498,6 +4712,8 @@
                 const table = document.getElementById(id);
                 if (table) table.innerHTML = dashboardEmpty('Loading dashboard records...', columns, 'progress_activity');
             });
+            const activityList = document.getElementById('recentActivitiesList');
+            if (activityList) activityList.innerHTML = '<div class="dashboard-activity-empty">Loading recent activities...</div>';
             try {
                 const { groups } = await crmApi.request(`/api/dashboard/groups?period=${encodeURIComponent(selectedPeriod)}`);
                 renderDashboardGroups(groups || {});
@@ -4507,6 +4723,7 @@
                     const table = document.getElementById(id);
                     if (table) table.innerHTML = dashboardEmpty('Unable to load records. Refresh to try again.', columns, 'error');
                 });
+                if (activityList) activityList.innerHTML = '<div class="dashboard-activity-empty">Unable to load recent activities. Refresh to try again.</div>';
             }
         }
         async function refreshDashboardData() {

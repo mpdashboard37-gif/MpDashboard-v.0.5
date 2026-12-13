@@ -1,0 +1,32 @@
+mutation SeedDatabase @transaction {
+  user_insertMany(data: [
+    {uid: "user-1", name: "Alice Sales", email: "alice@example.com", role: "SalesAgent", assignedBranch: "North"},
+    {uid: "user-2", name: "Bob Sales", email: "bob@example.com", role: "SalesAgent", assignedBranch: "South"},
+    {uid: "user-3", name: "Charlie Manager", email: "charlie@example.com", role: "Manager", assignedBranch: "Headquarters"}
+  ])
+  lead_insertMany(data: [
+    {customerName: "Acme Corp", email: "contact@acme.com", status: "New", createdAt: "2023-10-01T10:00:00Z", assignedSalesAgentId: "00000000-0000-0000-0000-000000000000"},
+    {customerName: "Beta LLC", email: "info@beta.com", status: "Qualified", createdAt: "2023-10-02T11:00:00Z", assignedSalesAgentId: "00000000-0000-0000-0000-000000000000"},
+    {customerName: "Gamma Inc", email: "sales@gamma.com", status: "Contacted", createdAt: "2023-10-03T12:00:00Z", assignedSalesAgentId: "00000000-0000-0000-0000-000000000000"}
+  ])
+  project_insertMany(data: [
+    {leadId: "00000000-0000-0000-0000-000000000000", status: "Planning", installationAddress: "123 Maple St", startDate: "2023-11-01"},
+    {leadId: "00000000-0000-0000-0000-000000000000", status: "In Progress", installationAddress: "456 Oak Ave", startDate: "2023-11-15"},
+    {leadId: "00000000-0000-0000-0000-000000000000", status: "Completed", installationAddress: "789 Pine Rd", startDate: "2023-12-01"}
+  ])
+  payment_insertMany(data: [
+    {projectId: "00000000-0000-0000-0000-000000000000", amount: 1500.0, paymentDate: "2023-11-05T09:00:00Z", status: "Paid"},
+    {projectId: "00000000-0000-0000-0000-000000000000", amount: 2500.0, paymentDate: "2023-11-20T09:00:00Z", status: "Pending"},
+    {projectId: "00000000-0000-0000-0000-000000000000", amount: 3000.0, paymentDate: "2023-12-05T09:00:00Z", status: "Paid"}
+  ])
+  inventoryItem_insertMany(data: [
+    {itemName: "Solar Panel 400W", sku: "SOL-400", quantityAvailable: 50, unitPrice: 200.0},
+    {itemName: "Inverter 5kW", sku: "INV-5K", quantityAvailable: 20, unitPrice: 800.0},
+    {itemName: "Mounting Rail 2m", sku: "MT-RAIL", quantityAvailable: 100, unitPrice: 45.0}
+  ])
+  note_insertMany(data: [
+    {parentId: "00000000-0000-0000-0000-000000000000", content: "Initial site survey completed.", authorId: "00000000-0000-0000-0000-000000000000", timestamp: "2023-10-10T14:00:00Z"},
+    {parentId: "00000000-0000-0000-0000-000000000000", content: "Customer requested pricing update.", authorId: "00000000-0000-0000-0000-000000000000", timestamp: "2023-10-11T15:00:00Z"},
+    {parentId: "00000000-0000-0000-0000-000000000000", content: "Follow up call scheduled.", authorId: "00000000-0000-0000-0000-000000000000", timestamp: "2023-10-12T09:00:00Z"}
+  ])
+}

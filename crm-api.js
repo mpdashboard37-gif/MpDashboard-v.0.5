@@ -185,6 +185,11 @@ window.crmApi = {
     getDashboardAnalytics(period = 'all') {
         return this.request(`/api/dashboard/analytics?period=${encodeURIComponent(period)}`);
     },
+    getDepartmentPerformance(period = 'all', department = '') {
+        const params = new URLSearchParams({ period });
+        if (department) params.set('department', department);
+        return this.request(`/api/department-performance?${params.toString()}`);
+    },
     getTasks() {
         return this.request('/api/tasks').then((result) => ({ ...result, tasks: (result.tasks || []).map((task) => ({ ...task, leadNumber: this.displayLeadNumber(task.leadNumber) })) }));
     },

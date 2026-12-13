@@ -1,0 +1,54 @@
+type User @table {
+  uid: String!
+  name: String!
+  email: String!
+  role: String!
+  phoneNumber: String
+  assignedBranch: String
+}
+
+type Lead @table {
+  customerName: String!
+  email: String!
+  status: String!
+  createdAt: Timestamp!
+  phone: String
+  leadSource: String
+  lastFollowUpDate: Timestamp
+  assignedSalesAgent: User
+}
+
+type Project @table {
+  lead: Lead!
+  status: String!
+  installationAddress: String!
+  startDate: Date!
+  completionDate: Date
+  surveyPhotosUrl: [String]
+  proposalUrl: String
+}
+
+type Payment @table {
+  project: Project!
+  amount: Float!
+  paymentDate: Timestamp!
+  status: String!
+  paymentMethod: String
+  transactionReference: String
+}
+
+type InventoryItem @table {
+  itemName: String!
+  sku: String!
+  quantityAvailable: Int!
+  unitPrice: Float!
+  lastRestockDate: Date
+  warehouseLocation: String
+}
+
+type Note @table {
+  parentId: UUID!
+  content: String!
+  author: User!
+  timestamp: Timestamp!
+}
